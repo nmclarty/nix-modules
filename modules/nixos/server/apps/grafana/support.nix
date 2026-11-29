@@ -1,9 +1,18 @@
-{ lib, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  customLib,
+  ...
+}:
 let
   inherit (lib) mkIf;
+  inherit (customLib.apps) formats;
   inherit (config.virtualisation.quadlet) networks;
   cfg = config.custom.apps.grafana;
   id = toString cfg.user.id;
+
+  ingestConfig = pkgs.writeText "caddy.json" (formats.json.render cfg.settings.ingest);
 in
 {
   config = mkIf cfg.enable {
@@ -27,8 +36,6 @@ in
           "/srv/grafana/loki:/loki"
         ];
         networks = [ networks.grafana-support.ref ];
-        # published ports bypass the firewall, so binding to loopback keeps it off the lan
-        publishPorts = [ "127.0.0.1:3100:3100" ];
         # the image has no shell; a "CMD" prefix makes podman exec this directly
         healthCmd = "CMD /usr/bin/loki -health";
       };
@@ -46,8 +53,27 @@ in
         ];
         volumes = [ "/srv/grafana/prometheus:/prometheus" ];
         networks = [ networks.grafana-support.ref ];
-        publishPorts = [ "127.0.0.1:9090:9090" ];
         healthCmd = "wget -O /dev/null -q -T 5 http://127.0.0.1:9090/-/ready";
+      };
+
+      grafana-ingest.containerConfig = {
+        image = "docker.io/library/caddy:${cfg.tags.caddy}";
+        user = "${id}:${id}";
+        # the image's default command loads a caddyfile
+        exec = [
+          "caddy"
+          "run"
+          "--config"
+          "/etc/caddy/caddy.json"
+        ];
+        volumes = [ "${ingestConfig}:/etc/caddy/caddy.json:ro" ];
+        networks = [ networks.grafana-support.ref ];
+        # published ports bypass the firewall, so binding to loopback keeps it off the lan
+        publishPorts = [
+          "127.0.0.1:3100:3100"
+          "127.0.0.1:9090:9090"
+        ];
+        healthCmd = "nc -z 127.0.0.1 3100 && nc -z 127.0.0.1 9090";
       };
 
       grafana-mcp.containerConfig = {

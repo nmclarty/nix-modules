@@ -5,11 +5,53 @@ let
     mkOption
     types
     filterAttrs
+    mapAttrs
+    generators
     ;
 in
 {
   # Helpers to reduce duplication for server app modules
   apps = rec {
+    # Config file formats for app settings, rendered to strings so they work as sops template content
+    formats = {
+      # also used for yaml, since json is valid yaml
+      json = {
+        type =
+          let
+            value =
+              types.nullOr (
+                types.oneOf [
+                  types.bool
+                  types.int
+                  types.float
+                  types.str
+                  types.path
+                  (types.attrsOf value)
+                  (types.listOf value)
+                ]
+              )
+              // {
+                description = "JSON value";
+              };
+          in
+          types.attrsOf value;
+        render = builtins.toJSON;
+      };
+      ini = {
+        type = types.attrsOf (
+          types.attrsOf (
+            types.oneOf [
+              types.bool
+              types.int
+              types.float
+              types.str
+            ]
+          )
+        );
+        render = generators.toINI { };
+      };
+    };
+
     # Creates system user and group
     # - name (of the user)
     # - id (uid/gid of the user)
@@ -30,6 +72,7 @@ in
     # - id (uid/gid of the user)
     # - tags (container registry tags to use, "tags.default" is expected)
     # - autoStart (start automatically instead of user-interactively)
+    # - settings (config files built from options, as an attrset of names to `formats` entries)
     mkOptions =
       args@{
         name,
@@ -61,6 +104,14 @@ in
           default = args.autoStart or true;
           description = "If app should be auto started. Only some support this.";
         };
+        settings = mapAttrs (
+          file: format:
+          mkOption {
+            inherit (format) type;
+            default = { };
+            description = "The contents of ${name}'s ${file} config file.";
+          }
+        ) (args.settings or { });
       };
 
     # Creates systemd service dependencies on other quadlets

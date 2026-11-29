@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (customLib.apps) mkOptions mkUser;
+  inherit (customLib.apps) mkOptions mkUser formats;
   inherit (config.virtualisation.quadlet) networks;
   cfg = config.custom.apps.grafana;
   id = toString cfg.user.id;
@@ -23,6 +23,13 @@ in
       loki = "3";
       prometheus = "v3";
       mcp = "latest";
+      caddy = "2";
+    };
+    settings = {
+      grafana = formats.ini;
+      datasources = formats.json;
+      loki = formats.json;
+      ingest = formats.json;
     };
   };
 
