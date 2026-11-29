@@ -33,8 +33,6 @@ in
     systemd.tmpfiles.rules = [
       # with userns=auto only the container's root is the app's user, so the other
       # users inside (like nginx's workers) rely on these being world-readable
-      "d /srv/seafile/logs 0755 ${id} ${id}"
-      "d /srv/seafile/nginx 0755 ${id} ${id}"
       "d /srv/seafile/data 0755 ${id} ${id}"
       "d /srv/seafile/data/logs 0755 ${id} ${id}"
     ];
@@ -79,20 +77,14 @@ in
               SEAFILE_MYSQL_DB_SEAHUB_DB_NAME = "seahub_db";
               SEAFILE_SERVER_HOSTNAME = "seafile.${config.custom.apps.settings.domain}";
               SEAFILE_SERVER_PROTOCOL = "https";
-              SITE_ROOT = "/";
-              NON_ROOT = "false";
               SEAFILE_LOG_TO_STDOUT = "true";
               ENABLE_SEADOC = "false";
-              SEADOC_SERVER_URL = "${SEAFILE_SERVER_PROTOCOL}://${SEAFILE_SERVER_HOSTNAME}/sdoc-server";
               CACHE_PROVIDER = "redis";
               REDIS_HOST = "seafile-redis";
               REDIS_PORT = "6379";
               ENABLE_NOTIFICATION_SERVER = "true";
               INNER_NOTIFICATION_SERVER_URL = "http://seafile-notification:8083";
               NOTIFICATION_SERVER_URL = "${SEAFILE_SERVER_PROTOCOL}://${SEAFILE_SERVER_HOSTNAME}/notification";
-              ENABLE_SEAFILE_AI = "false";
-              SEAFILE_AI_SERVER_URL = "http://seafile-ai:8888";
-              MD_FILE_COUNT_LIMIT = "100000";
             };
             secrets = [
               "seafile__mariadb__root_password,type=env,target=INIT_SEAFILE_MYSQL_ROOT_PASSWORD"
@@ -103,8 +95,6 @@ in
               "seafile__redis__password,type=env,target=REDIS_PASSWORD"
             ];
             volumes = [
-              "/srv/seafile/logs:/shared/logs"
-              "/srv/seafile/nginx:/shared/nginx"
               "/srv/seafile/data:/shared/seafile"
               # logrotate recreates logs as non-root container users, which land in the
               # userns=auto range; that range can change between starts, leaving the

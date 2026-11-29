@@ -6,10 +6,7 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
-    systemd.tmpfiles.rules = [
-      "d /srv/seafile/mariadb 0750 ${id} ${id}"
-      "d /srv/seafile/redis 0750 ${id} ${id}"
-    ];
+    systemd.tmpfiles.rules = [ "d /srv/seafile/mariadb 0750 ${id} ${id}" ];
 
     virtualisation.quadlet = {
       containers = {
@@ -35,10 +32,10 @@ in
             entrypoint = [
               "sh"
               "-c"
-              "redis-server --requirepass $(cat /run/secrets/seafile__redis__password)"
+              # $$ stops systemd from expanding the variable in the unit's ExecStart
+              ''exec redis-server --requirepass "$$REDIS_PASSWORD" --save "" --appendonly no''
             ];
-            secrets = [ "seafile__redis__password,uid=${id},gid=${id},mode=0400" ];
-            volumes = [ "/srv/seafile/redis:/data" ];
+            secrets = [ "seafile__redis__password,type=env,target=REDIS_PASSWORD" ];
             networks = [ networks.seafile-support.ref ];
             healthCmd = "redis-cli ping";
           };

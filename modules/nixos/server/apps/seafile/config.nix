@@ -27,10 +27,6 @@ in
 
             [history]
             keep_days = 30
-
-            [fileserver]
-            port = 8082
-            use_go_fileserver = true
           '';
         };
 
@@ -39,8 +35,6 @@ in
           owner = cfg.user.name;
           content = ''
             ENABLE_SETTINGS_VIA_WEB = False
-            TIME_ZONE = "Etc/UTC"
-            SITE_NAME = "Seafile"
             SITE_TITLE = "Seafile"
             ENABLE_WIKI = False
             LOGOUT_REDIRECT_URL = "https://pocket.${config.custom.apps.settings.domain}/logout"
@@ -88,10 +82,6 @@ in
             [SEAHUB EMAIL]
             enabled = true
             interval = 30m
-
-            [FILE HISTORY]
-            enabled = true
-            suffix = md,txt,doc,docx,xls,xlsx,ppt,pptx,sdoc
           '';
         };
 
