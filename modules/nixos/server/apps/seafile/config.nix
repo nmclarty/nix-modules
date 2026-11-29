@@ -61,7 +61,7 @@ in
             # oidc for pocket id integration
             ENABLE_OAUTH = True
             CLIENT_SSO_VIA_LOCAL_BROWSER = True
-            ENABLE_SSO_USER_CHANGE_PASSWORD = False
+            DISABLE_SSO_USER_LOCAL_PWD_LOGIN = True
             OAUTH_CLIENT_ID = "${config.sops.placeholder."seafile/oauth/client_id"}"
             OAUTH_CLIENT_SECRET = "${config.sops.placeholder."seafile/oauth/client_secret"}"
             OAUTH_REDIRECT_URL = "https://seafile.${config.custom.apps.settings.domain}/oauth/callback/"
@@ -92,17 +92,6 @@ in
             [FILE HISTORY]
             enabled = true
             suffix = md,txt,doc,docx,xls,xlsx,ppt,pptx,sdoc
-          '';
-        };
-
-        "seafile/seafdav.conf" = {
-          restartUnits = [ "seafile.service" ];
-          owner = cfg.user.name;
-          content = ''
-            [WEBDAV]
-            enabled = false
-            port = 8080
-            share_name = /seafdav
           '';
         };
 

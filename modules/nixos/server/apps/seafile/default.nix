@@ -19,7 +19,7 @@ in
     id = 2003;
     name = "seafile";
     tags = {
-      default = "13.0-latest";
+      default = "14.0-latest";
       redis = "8.2";
       mariadb = "10.11";
     };
@@ -115,7 +115,6 @@ in
                 config.sops.templates."seafile/seahub_settings.py".path
               }:/shared/seafile/conf/seahub_settings.py:ro"
               "${config.sops.templates."seafile/seafevents.conf".path}:/shared/seafile/conf/seafevents.conf:ro"
-              "${config.sops.templates."seafile/seafdav.conf".path}:/shared/seafile/conf/seafdav.conf:ro"
               "${config.sops.templates."seafile/gunicorn.conf.py".path}:/shared/seafile/conf/gunicorn.conf.py:ro"
             ];
             networks = [ networks.seafile-support.ref ];
