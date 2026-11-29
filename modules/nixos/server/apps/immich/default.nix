@@ -5,7 +5,12 @@
   ...
 }:
 let
-  inherit (customLib.apps) mkOptions mkUser mkDeps;
+  inherit (customLib.apps)
+    mkOptions
+    mkUser
+    mkDeps
+    formats
+    ;
   inherit (config.virtualisation.quadlet) containers networks;
   cfg = config.custom.apps.immich;
   id = toString cfg.user.id;
@@ -23,6 +28,7 @@ in
       redis = "9";
       postgres = "14-vectorchord0.4.3-pgvectors0.2.0";
     };
+    settings.immich = formats.json;
   };
 
   config = lib.mkIf cfg.enable {
