@@ -56,7 +56,7 @@ in
         };
       };
       # hide the seafile login page and go straight to SSO (since every user uses Pocket ID)
-      dynamicConfig.http.middlewares.seafile-sso-redirect.redirectRegex = {
+      settings.dynamic.http.middlewares.seafile-sso-redirect.redirectRegex = {
         regex = "^(https?://[^/]+)/accounts/login(.*)$";
         replacement = "\${1}/oauth/login\${2}";
         permanent = true;

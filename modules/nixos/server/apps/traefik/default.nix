@@ -1,12 +1,16 @@
 {
   lib,
-  pkgs,
   customLib,
   config,
   ...
 }:
 let
-  inherit (customLib.apps) mkOptions mkUser mkDeps;
+  inherit (customLib.apps)
+    mkOptions
+    mkUser
+    mkDeps
+    formats
+    ;
   inherit (lib)
     all
     attrValues
@@ -61,6 +65,11 @@ in
       tags = {
         default = "v3";
         ddns-updater = "latest";
+      };
+      settings = {
+        traefik = formats.json;
+        dynamic = formats.json;
+        ddns-updater = formats.json;
       };
     }
     // {
@@ -156,11 +165,6 @@ in
         default = { };
         description = "Fixed addresses for traefik on ingress networks, keyed by network, for apps that need to trust traefik's address.";
       };
-      dynamicConfig = lib.mkOption {
-        inherit (pkgs.formats.json { }) type;
-        default = { };
-        description = "Traefik dynamic configuration, rendered as a sops template so it can contain placeholders.";
-      };
     };
 
   config = lib.mkIf cfg.enable {
@@ -208,7 +212,7 @@ in
         service = "api@internal";
         homepage.group = "Proxy";
       };
-      dynamicConfig.http = {
+      settings.dynamic.http = {
         routers = mapAttrs (name: r: {
           inherit (r) rule;
           middlewares = lib.optional (!r.public) "tinyauth" ++ r.middlewares;

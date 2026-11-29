@@ -60,7 +60,7 @@ in
         public = true;
         homepage.group = "Proxy";
       };
-      dynamicConfig.http.middlewares.tinyauth.forwardAuth = {
+      settings.dynamic.http.middlewares.tinyauth.forwardAuth = {
         address = "http://tinyauth:3000/api/auth/traefik";
         # traefik should be the entrypoint, as there isn't any proxy in-front of this,
         # so explicitly remove all forward headers
