@@ -16,7 +16,8 @@
     ]; # weekly
     settings = {
       allowed-users = [ "@admin" ];
-      sandbox = true;
+      # uv2nix sets a sandbox profile on darwin (pyproject-nix/uv2nix#258)
+      sandbox = "relaxed";
     };
   };
   security.pam.services.sudo_local.touchIdAuth = true;
