@@ -18,6 +18,7 @@ in
           systemd-boot = {
             configurationLimit = 5;
             enable = !cfg.secureBoot;
+            editor = false;
           };
         };
         lanzaboote.extraEfiSysMountPoints = mkIf mirrored [ "/boot2" ];

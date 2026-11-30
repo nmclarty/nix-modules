@@ -21,13 +21,7 @@ in
             flags = [ "--all" ];
           };
         };
-        quadlet = {
-          enable = true;
-          autoUpdate = {
-            enable = true;
-            calendar = "weekly";
-          };
-        };
+        quadlet.enable = true;
       };
       # this is required for rootful user namespacing (i.e. userns = "auto"; )
       users.users.containers = {

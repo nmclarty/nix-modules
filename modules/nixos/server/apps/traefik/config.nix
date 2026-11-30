@@ -18,7 +18,10 @@ in
 
     custom.apps.traefik.settings = {
       traefik = {
-        global.sendAnonymousUsage = true;
+        global = {
+          sendAnonymousUsage = false;
+          aliasHeadersStrategy = "delete";
+        };
         log.level = "INFO";
         ping.entryPoint = "http";
         metrics.prometheus.entryPoint = "metrics";

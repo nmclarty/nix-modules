@@ -285,6 +285,8 @@ in
                 + lib.optionalString (cfg.ingressAddresses ? ${n}) ":ip=${cfg.ingressAddresses.${n}}"
               ) ingressNetworks;
               healthCmd = "traefik healthcheck";
+              # traefik drains connections for 10s, podman's default stop timeout
+              stopTimeout = 15;
             };
             unitConfig = mkDeps [ containers.ddns-updater.ref ];
           };
