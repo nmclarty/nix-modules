@@ -20,8 +20,7 @@ in
     services.tailscale.serve = {
       enable = true;
       services = {
-        loki.endpoints."tcp:3100" = "tcp://127.0.0.1:3100";
-        prometheus.endpoints."tcp:9090" = "tcp://127.0.0.1:9090";
+        telemetry.endpoints."tcp:80" = "tcp://127.0.0.1:8080";
         grafana-mcp.endpoints."tcp:80" = "tcp://127.0.0.1:8000";
       };
     };
@@ -69,11 +68,8 @@ in
         volumes = [ "${ingestConfig}:/etc/caddy/caddy.json:ro" ];
         networks = [ networks.grafana-support.ref ];
         # published ports bypass the firewall, so binding to loopback keeps it off the lan
-        publishPorts = [
-          "127.0.0.1:3100:3100"
-          "127.0.0.1:9090:9090"
-        ];
-        healthCmd = "nc -z 127.0.0.1 3100 && nc -z 127.0.0.1 9090";
+        publishPorts = [ "127.0.0.1:8080:8080" ];
+        healthCmd = "nc -z 127.0.0.1 8080";
       };
 
       grafana-mcp.containerConfig = {

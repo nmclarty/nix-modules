@@ -38,7 +38,7 @@ in
       loki.write "default" {
         endpoint {
           // the tailscale service, wherever it's hosted
-          url = "http://loki:3100/loki/api/v1/push"
+          url = "http://telemetry/loki/api/v1/push"
         }
       }
 
@@ -54,7 +54,7 @@ in
 
       prometheus.remote_write "default" {
         endpoint {
-          url = "http://prometheus:9090/api/v1/write"
+          url = "http://telemetry/api/v1/write"
         }
       }
     ''

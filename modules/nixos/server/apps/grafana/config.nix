@@ -9,41 +9,22 @@ let
   cfg = config.custom.apps.grafana;
   inherit (config.custom.apps.settings) domain;
 
-  # only the push path is proxied, so the backend's query and admin apis stay unreachable
-  mkIngest =
-    {
-      port,
-      path,
-      upstream,
-    }:
-    {
-      listen = [ ":${toString port}" ];
-      routes = [
-        {
-          match = [
-            {
-              method = [ "POST" ];
-              path = [ path ];
-            }
-          ];
-          handle = [
-            {
-              handler = "reverse_proxy";
-              upstreams = [ { dial = "${upstream}:${toString port}"; } ];
-            }
-          ];
-          terminal = true;
-        }
-        {
-          handle = [
-            {
-              handler = "static_response";
-              status_code = 403;
-            }
-          ];
-        }
-      ];
-    };
+  # only the push paths are proxied, so the backends' query and admin apis stay unreachable
+  mkPush = path: upstream: {
+    match = [
+      {
+        method = [ "POST" ];
+        path = [ path ];
+      }
+    ];
+    handle = [
+      {
+        handler = "reverse_proxy";
+        upstreams = [ { dial = upstream; } ];
+      }
+    ];
+    terminal = true;
+  };
 in
 {
   config = lib.mkIf cfg.enable {
@@ -152,17 +133,20 @@ in
           config.persist = false;
         };
         logging.logs.default.level = "WARN";
-        apps.http.servers = {
-          loki = mkIngest {
-            port = 3100;
-            path = "/loki/api/v1/push";
-            upstream = "grafana-loki";
-          };
-          prometheus = mkIngest {
-            port = 9090;
-            path = "/api/v1/write";
-            upstream = "grafana-prometheus";
-          };
+        apps.http.servers.ingest = {
+          listen = [ ":8080" ];
+          routes = [
+            (mkPush "/loki/api/v1/push" "grafana-loki:3100")
+            (mkPush "/api/v1/write" "grafana-prometheus:9090")
+            {
+              handle = [
+                {
+                  handler = "static_response";
+                  status_code = 403;
+                }
+              ];
+            }
+          ];
         };
       };
     };
