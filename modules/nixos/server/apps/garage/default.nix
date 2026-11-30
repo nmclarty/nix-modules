@@ -25,6 +25,15 @@ in
       "d /cold/garage/data 0750 ${id} ${id}"
     ];
 
+    custom.server = {
+      alloy.scrapes.garage.address = "127.0.0.1:3903";
+      dashboards.garage = {
+        url = "https://git.deuxfleurs.fr/Deuxfleurs/garage/raw/tag/v2.4.1/script/telemetry/grafana-garage-dashboard-prometheus.json";
+        hash = "sha256-VUAheA6DTB8TWUhYOwH/O03XqmD7WAhEx5kF4R/Recs=";
+        replacements."\${DS_DS_PROMETHEUS}" = "prometheus";
+      };
+    };
+
     virtualisation.quadlet.containers.garage = {
       unitConfig.AssertPathIsMountPoint = "/cold/garage";
       containerConfig = {

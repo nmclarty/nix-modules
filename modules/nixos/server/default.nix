@@ -44,6 +44,32 @@ in
         description = "Extra prometheus endpoints for alloy to scrape and push, keyed by job name.";
       };
     };
+    dashboards = mkOption {
+      type = types.attrsOf (
+        types.submodule {
+          options = {
+            url = mkOption {
+              type = types.str;
+              description = "Where to fetch the dashboard JSON from.";
+            };
+            hash = mkOption {
+              type = types.str;
+              description = "The hash of the fetched file.";
+            };
+            replacements = mkOption {
+              type = types.attrsOf types.str;
+              default = { };
+              example = {
+                "\${DS_PROMETHEUS}" = "prometheus";
+              };
+              description = "Strings to replace in the JSON, such as datasource placeholders that grafana's file provisioning leaves unresolved.";
+            };
+          };
+        }
+      );
+      default = { };
+      description = "Grafana dashboards for this host's apps, keyed by name, for whichever host runs grafana to provision.";
+    };
     backup = {
       enable = mkOption {
         type = types.bool;

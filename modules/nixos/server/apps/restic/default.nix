@@ -37,7 +37,6 @@ in
       enable = true;
       services.restic.endpoints."tcp:8000" = "tcp://127.0.0.1:8000";
     };
-    custom.server.alloy.scrapes.restic.address = "127.0.0.1:8000";
     # other hosts push to it during the backup window
     custom.server.backup.keepRunning = [ "restic" ];
 
@@ -50,7 +49,7 @@ in
         user = "${id}:${id}";
         # each htpasswd user only reaches the repo at /<user>/, and can't delete or overwrite
         # anything but its locks, so pruning has to happen against the host directory directly;
-        # metrics are unauthenticated since the healthcheck and alloy can't log in
+        # metrics are unauthenticated since the healthcheck can't log in
         exec = [
           "--path=/data"
           "--htpasswd-file=/run/secrets/restic__htpasswd"

@@ -233,6 +233,10 @@ in
 
     custom.server = {
       alloy.scrapes.traefik.address = "127.0.0.1:8082";
+      dashboards.traefik = {
+        url = "https://grafana.com/api/dashboards/17346/revisions/9/download";
+        hash = "sha256-OtMp0nNxIPMvZ6qwg/JFtVTqXE7IN4/u5xlu9ruffak=";
+      };
       backup.keepRunning = [ "traefik" ];
     };
 

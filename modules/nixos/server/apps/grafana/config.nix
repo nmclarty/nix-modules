@@ -97,6 +97,7 @@ in
           {
             name = "Prometheus";
             type = "prometheus";
+            uid = "prometheus";
             url = "http://grafana-prometheus:9090";
           }
         ];

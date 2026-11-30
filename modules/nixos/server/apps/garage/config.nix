@@ -21,6 +21,9 @@ in
         [s3_api]
         s3_region = "wilds"
         api_bind_addr = "[::]:3900"
+
+        [admin]
+        api_bind_addr = "127.0.0.1:3903"
       '';
     };
   };
