@@ -24,6 +24,11 @@ in
         default = true;
         description = "If alloy should be enabled to ship journald logs to loki and host metrics to prometheus.";
       };
+      scrapeInterval = mkOption {
+        type = types.str;
+        default = "60s";
+        description = "It must be the same for all alloy instances and grafana.";
+      };
       scrapes = mkOption {
         type = types.attrsOf (
           types.submodule {

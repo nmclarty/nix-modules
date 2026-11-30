@@ -99,6 +99,7 @@ in
             type = "prometheus";
             uid = "prometheus";
             url = "http://grafana-prometheus:9090";
+            jsonData.timeInterval = config.custom.server.alloy.scrapeInterval;
           }
         ];
       };

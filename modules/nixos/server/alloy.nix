@@ -47,8 +47,9 @@ in
       }
 
       prometheus.scrape "unix" {
-        targets    = prometheus.exporter.unix.default.targets
-        forward_to = [prometheus.remote_write.default.receiver]
+        targets         = prometheus.exporter.unix.default.targets
+        scrape_interval = "${cfg.scrapeInterval}"
+        forward_to      = [prometheus.remote_write.default.receiver]
       }
 
       prometheus.remote_write "default" {
@@ -61,10 +62,11 @@ in
       mapAttrsToList (name: s: ''
 
         prometheus.scrape "${name}" {
-          targets      = [{ __address__ = "${s.address}", instance = constants.hostname }]
-          job_name     = "${name}"
-          metrics_path = "${s.metricsPath}"
-          forward_to   = [prometheus.remote_write.default.receiver]
+          targets         = [{ __address__ = "${s.address}", instance = constants.hostname }]
+          job_name        = "${name}"
+          metrics_path    = "${s.metricsPath}"
+          scrape_interval = "${cfg.scrapeInterval}"
+          forward_to      = [prometheus.remote_write.default.receiver]
         }
       '') cfg.scrapes
     );
