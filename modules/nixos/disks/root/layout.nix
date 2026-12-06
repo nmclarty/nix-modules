@@ -84,10 +84,7 @@ in
       zpool.zroot = {
         type = "zpool";
         mode = mkIf mirrored "mirror";
-        options = {
-          ashift = "12";
-          autotrim = "on";
-        };
+        options.ashift = "12";
         rootFsOptions = {
           compression = "lz4";
           xattr = "sa";

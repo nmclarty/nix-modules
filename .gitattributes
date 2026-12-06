@@ -1,0 +1,2 @@
+# Don't show diffs of lockfiles.
+*.lock linguist-generated
