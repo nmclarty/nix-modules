@@ -87,6 +87,12 @@ in
         example = "s3:https://s3.example.com/bucket";
         description = "The offsite restic repository, reached with the restic/access_key and restic/secret_key secrets.";
       };
+      datasets = mkOption {
+        type = types.listOf types.str;
+        default = [ ];
+        example = [ "srv/immich" ];
+        description = "Extra zroot datasets to snapshot and back up alongside nixos.";
+      };
       keepRunning = mkOption {
         type = types.listOf (
           types.enum (

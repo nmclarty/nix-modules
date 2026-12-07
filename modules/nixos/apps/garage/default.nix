@@ -25,11 +25,15 @@ in
       "d /cold/garage/data 0750 ${id} ${id}"
     ];
 
-    disko.devices.zpool.cold.datasets.garage = lib.mkIf config.custom.disks.cold.enable {
-      type = "zfs_fs";
+    disko.devices.zpool = {
+      zroot.datasets."srv/garage".type = "zfs_fs";
+      cold.datasets.garage = lib.mkIf config.custom.disks.cold.enable {
+        type = "zfs_fs";
+      };
     };
 
     custom.server = {
+      backup.datasets = lib.optional cfg.backup "srv/garage";
       alloy.scrapes.garage.address = "127.0.0.1:3903";
       dashboards.garage = {
         url = "https://git.deuxfleurs.fr/Deuxfleurs/garage/raw/tag/v2.4.1/script/telemetry/grafana-garage-dashboard-prometheus.json";

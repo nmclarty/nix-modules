@@ -40,6 +40,9 @@ in
       "d /srv/immich/postgres 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/immich".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/immich";
+
     custom.apps.traefik.routes.immich = {
       container = "immich";
       port = 2283;

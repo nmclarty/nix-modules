@@ -8,6 +8,7 @@
 let
   inherit (customLib.apps) getServices mkSecrets;
   cfg = config.custom.server.backup;
+  datasets = [ "nixos" ] ++ cfg.datasets;
 in
 {
   config = lib.mkIf cfg.enable {
@@ -26,10 +27,7 @@ in
           services = lib.subtractLists (map (c: "${c}.service") cfg.keepRunning) (getServices config);
           zpool = {
             name = "zroot";
-            datasets = [
-              "nixos"
-              "srv"
-            ];
+            inherit datasets;
           };
         };
       };
@@ -49,6 +47,7 @@ in
           "zroot/srv" = {
             useTemplate = [ "default" ];
             recursive = true;
+            processChildrenOnly = true;
           };
         };
       };
@@ -78,7 +77,7 @@ in
 
           [base.backup]
           tag = "automatic"
-          source = [ "nixos", "srv" ]
+          source = ${builtins.toJSON datasets}
           source-base = "/.backup"
           source-relative = true
 

@@ -51,6 +51,9 @@ in
       "d /srv/tinyauth 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/tinyauth".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/tinyauth";
+
     custom.apps.traefik = {
       ingressAddresses.tinyauth-ingress = traefikAddress;
       routes.tinyauth = {

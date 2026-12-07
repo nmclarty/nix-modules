@@ -237,7 +237,10 @@ in
         url = "https://grafana.com/api/dashboards/17346/revisions/9/download";
         hash = "sha256-OtMp0nNxIPMvZ6qwg/JFtVTqXE7IN4/u5xlu9ruffak=";
       };
-      backup.keepRunning = [ "traefik" ];
+      backup = {
+        datasets = lib.optional cfg.backup "srv/traefik";
+        keepRunning = [ "traefik" ];
+      };
     };
 
     # user
@@ -249,6 +252,8 @@ in
       "f /srv/traefik/data/access.log 0600 ${id} ${id}"
       "d /srv/traefik/ddns-updater 0750 ${id} ${id}"
     ];
+
+    disko.devices.zpool.zroot.datasets."srv/traefik".type = "zfs_fs";
 
     # containers
     virtualisation.quadlet = {

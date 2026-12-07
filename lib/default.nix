@@ -72,6 +72,7 @@ in
     # - id (uid/gid of the user)
     # - tags (container registry tags to use, "tags.default" is expected)
     # - autoStart (start automatically instead of user-interactively)
+    # - backup (include /srv/<name> in restic backups)
     # - settings (config files built from options, as an attrset of names to `formats` entries)
     mkOptions =
       args@{
@@ -103,6 +104,11 @@ in
           type = types.bool;
           default = args.autoStart or true;
           description = "If app should be auto started. Only some support this.";
+        };
+        backup = mkOption {
+          type = types.bool;
+          default = args.backup or true;
+          description = "If ${name}'s dataset should be included in restic backups.";
         };
         settings = mapAttrs (
           file: format:

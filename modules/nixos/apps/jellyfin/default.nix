@@ -22,6 +22,9 @@ in
 
     systemd.tmpfiles.rules = [ "d /srv/jellyfin 0750 ${id} ${id}" ];
 
+    disko.devices.zpool.zroot.datasets."srv/jellyfin".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/jellyfin";
+
     custom.apps.traefik.routes.jellyfin = {
       container = "jellyfin";
       port = 8096;

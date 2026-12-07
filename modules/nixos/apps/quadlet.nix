@@ -95,6 +95,10 @@ in
               unitConfig = {
                 StartLimitIntervalSec = mkDefault "1h";
                 StartLimitBurst = mkDefault 6;
+                After = [
+                  "disko-zfs.service"
+                  "systemd-tmpfiles-resetup.service"
+                ];
               };
             };
           }

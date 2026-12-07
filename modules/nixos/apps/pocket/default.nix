@@ -23,6 +23,9 @@ in
       "d /srv/pocket 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/pocket".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/pocket";
+
     custom.apps.traefik.routes.pocket = {
       container = "pocket";
       port = 1411;

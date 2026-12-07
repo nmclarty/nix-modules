@@ -21,7 +21,11 @@ in
     users = mkUser { inherit (cfg.user) name id; };
 
     systemd.tmpfiles.rules = [ "d /srv/homepage 0750 ${id} ${id}" ];
-    custom.server.backup.keepRunning = [ "homepage" ];
+    disko.devices.zpool.zroot.datasets."srv/homepage".type = "zfs_fs";
+    custom.server.backup = {
+      datasets = lib.optional cfg.backup "srv/homepage";
+      keepRunning = [ "homepage" ];
+    };
 
     custom.apps.traefik.routes.homepage = {
       container = "homepage";

@@ -81,6 +81,9 @@ in
       "d /srv/grafana/prometheus 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/grafana".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/grafana";
+
     custom.apps.traefik.routes.grafana = {
       container = "grafana";
       port = 3000;

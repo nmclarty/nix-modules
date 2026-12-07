@@ -23,6 +23,9 @@ in
       "d /srv/beszel 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/beszel".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/beszel";
+
     services.tailscale.serve = {
       enable = true;
       services.beszel.endpoints."tcp:8090" = "tcp://127.0.0.1:8090";

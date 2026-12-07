@@ -29,6 +29,9 @@ in
       "d /srv/forgejo/mariadb 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/forgejo".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/forgejo";
+
     custom.apps.traefik.routes.forgejo = {
       container = "forgejo";
       port = 3000;

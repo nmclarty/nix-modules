@@ -37,6 +37,9 @@ in
       "d /srv/seafile/data/logs 0755 ${id} ${id}"
     ];
 
+    disko.devices.zpool.zroot.datasets."srv/seafile".type = "zfs_fs";
+    custom.server.backup.datasets = lib.optional cfg.backup "srv/seafile";
+
     custom.apps.traefik = {
       routes = {
         seafile = {
