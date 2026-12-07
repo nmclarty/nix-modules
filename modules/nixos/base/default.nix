@@ -1,7 +1,7 @@
 { inputs, ... }:
 { lib, ... }:
 let
-  inherit (lib) mkEnableOption mkOption types;
+  inherit (lib) mkEnableOption;
 in
 {
   imports = with inputs; [
@@ -10,17 +10,9 @@ in
     ./devel.nix
     ./programs.nix
     ./system.nix
-    ./tailscale.nix
     ./users.nix
   ];
   options.custom.base = {
     devel.enable = mkEnableOption "If development tools should be enabled";
-    tailscale = {
-      enable = mkOption {
-        type = types.bool;
-        default = true;
-        description = "If tailscale should be enabled.";
-      };
-    };
   };
 }

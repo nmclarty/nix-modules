@@ -12,8 +12,8 @@ in
   imports = with inputs; [
     helper-tools.nixosModules.backup
     ./backup.nix
-    ./services.nix
     ./system.nix
+    ./tailscale.nix
     ./ups.nix
     ./beszel.nix
     ./alloy.nix

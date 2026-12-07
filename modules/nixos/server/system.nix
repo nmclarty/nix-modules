@@ -5,10 +5,14 @@
     "vm.overcommit_memory" = 1; # allow overcommit for redis
   };
 
-  # logs are shipped to loki, so the local journal only needs to cover short outages
-  services.journald.settings.Journal = {
-    Storage = "volatile";
-    RuntimeMaxUse = "256M";
+  services = {
+    # logs are shipped to loki, so the local journal only needs to cover short outages
+    journald.settings.Journal = {
+      Storage = "volatile";
+      RuntimeMaxUse = "256M";
+    };
+    # clean up lingering apps (gdu)
+    logind.settings.Login.KillUserProcesses = true;
   };
 
   # servers are administered as root
