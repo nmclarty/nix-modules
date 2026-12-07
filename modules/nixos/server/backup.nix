@@ -44,10 +44,12 @@ in
           autosnap = true;
           autoprune = true;
         };
-        datasets.zroot = {
-          useTemplate = [ "default" ];
-          recursive = true;
-          processChildrenOnly = true;
+        datasets = {
+          "zroot/nixos".useTemplate = [ "default" ];
+          "zroot/srv" = {
+            useTemplate = [ "default" ];
+            recursive = true;
+          };
         };
       };
     };
