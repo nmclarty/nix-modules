@@ -1,15 +1,16 @@
 { inputs, ... }:
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  options,
+  ...
+}:
 let
   inherit (lib) mkOption types;
 in
 {
-  config._module.args.customLib = inputs.self.lib;
   imports = with inputs; [
-    quadlet-nix.nixosModules.quadlet
-    helper-tools.nixosModules.secret
     helper-tools.nixosModules.backup
-    ./apps
     ./backup.nix
     ./services.nix
     ./system.nix
@@ -87,7 +88,13 @@ in
         description = "The offsite restic repository, reached with the restic/access_key and restic/secret_key secrets.";
       };
       keepRunning = mkOption {
-        type = types.listOf (types.enum (lib.attrNames config.virtualisation.quadlet.containers));
+        type = types.listOf (
+          types.enum (
+            lib.attrNames (
+              if config.virtualisation ? quadlet then config.virtualisation.quadlet.containers else { }
+            )
+          )
+        );
         default = [ ];
         example = [ "restic" ];
         description = "Containers the backup leaves running instead of stopping them while it snapshots. Anything that requires a stopped container is stopped with it and not restarted.";
@@ -115,5 +122,15 @@ in
         description = "If this machine should be a client or server.";
       };
     };
+  };
+
+  config = {
+    _module.args.customLib = inputs.self.lib;
+    assertions = [
+      {
+        assertion = options.custom ? base;
+        message = "The server module requires the base module to be imported.";
+      }
+    ];
   };
 }

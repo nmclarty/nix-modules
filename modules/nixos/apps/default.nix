@@ -1,4 +1,10 @@
-{ lib, config, ... }:
+{ inputs, ... }:
+{
+  lib,
+  config,
+  options,
+  ...
+}:
 let
   inherit (lib)
     any
@@ -9,6 +15,8 @@ let
 in
 {
   imports = [
+    inputs.quadlet-nix.nixosModules.quadlet
+    inputs.helper-tools.nixosModules.secret
     ./podman.nix
     ./quadlet.nix
     ./beszel
@@ -25,6 +33,7 @@ in
     ./tinyauth
     ./traefik
   ];
+
   options.custom.apps = {
     enable = mkOption {
       type = types.bool;
@@ -41,4 +50,19 @@ in
       };
     };
   };
+
+  config.assertions = [
+    {
+      assertion = options.custom ? base;
+      message = "The apps module requires the base module to be imported.";
+    }
+    {
+      assertion = options.custom ? server;
+      message = "The apps module requires the server module to be imported.";
+    }
+    {
+      assertion = options.custom ? disks;
+      message = "The apps module requires the disks module to be imported.";
+    }
+  ];
 }

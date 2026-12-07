@@ -8,6 +8,7 @@
   imports = with flake.nixosModules; [
     base
     server
+    apps
     ./hardware.nix
   ];
 
