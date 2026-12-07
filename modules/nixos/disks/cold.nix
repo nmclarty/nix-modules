@@ -42,6 +42,11 @@ in
     ];
     sops.secrets."zfs/cold_key".sopsFile = config.custom.base.secrets.system;
     boot.zfs.extraPools = [ "cold" ];
+    # creation-only properties reported as read-only by zfs, so disko-zfs cannot reconcile them
+    disko.zfs.settings.ignoredProperties = [
+      "encryption"
+      "keyformat"
+    ];
     services.sanoid.datasets.cold = {
       useTemplate = [ "default" ];
       recursive = true;

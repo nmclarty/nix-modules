@@ -12,6 +12,13 @@
     lanzaboote.inputs.nixpkgs.follows = "nixpkgs";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+    disko-zfs = {
+      url = "github:numtide/disko-zfs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        disko.follows = "disko";
+      };
+    };
 
     # infrastructure
     quadlet-nix.url = "github:seiarotg/quadlet-nix";

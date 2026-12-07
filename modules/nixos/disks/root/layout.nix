@@ -96,6 +96,8 @@ in
           nixos = {
             type = "zfs_fs";
             mountpoint = "/";
+            # disko sets this locally on create without populating options, so disko-zfs would inherit zroot's "none"
+            options.mountpoint = "/";
           };
 
           # no fileSystems entry, since it would race zfs-mount at boot
@@ -107,6 +109,7 @@ in
           "nixos/nix" = {
             type = "zfs_fs";
             mountpoint = "/nix";
+            options.mountpoint = "/nix";
           };
 
           "nixos/cache" = {
