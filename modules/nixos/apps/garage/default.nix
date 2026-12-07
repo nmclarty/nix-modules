@@ -25,6 +25,10 @@ in
       "d /cold/garage/data 0750 ${id} ${id}"
     ];
 
+    disko.devices.zpool.cold.datasets.garage = lib.mkIf config.custom.disks.cold.enable {
+      type = "zfs_fs";
+    };
+
     custom.server = {
       alloy.scrapes.garage.address = "127.0.0.1:3903";
       dashboards.garage = {

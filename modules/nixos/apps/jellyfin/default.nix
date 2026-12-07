@@ -29,16 +29,19 @@ in
       homepage.group = "Cloud";
     };
 
-    virtualisation.quadlet.containers.jellyfin.containerConfig = {
-      image = "ghcr.io/jellyfin/jellyfin:${cfg.tags.default}";
-      user = "${id}:${id}";
-      devices = [ "/dev/dri:/dev/dri" ];
-      volumes = [
-        "/srv/jellyfin:/config"
-        "jellyfin-cache:/cache"
-        "/tank/media:/media:ro"
-      ];
-      healthCmd = "curl -fs http://127.0.0.1:8096/health";
+    virtualisation.quadlet.containers.jellyfin = {
+      unitConfig.AssertPathIsMountPoint = "/cold/media";
+      containerConfig = {
+        image = "ghcr.io/jellyfin/jellyfin:${cfg.tags.default}";
+        user = "${id}:${id}";
+        devices = [ "/dev/dri:/dev/dri" ];
+        volumes = [
+          "/srv/jellyfin:/config"
+          "jellyfin-cache:/cache"
+          "/cold/media:/media:ro"
+        ];
+        healthCmd = "curl -fs http://127.0.0.1:8096/health";
+      };
     };
   };
 }

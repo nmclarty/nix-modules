@@ -1,31 +1,52 @@
 { config, lib, ... }:
 let
-  inherit (lib) mkEnableOption mkOption types;
+  inherit (lib)
+    mkEnableOption
+    mkIf
+    mkOption
+    types
+    ;
   cfg = config.custom.disks.cold;
+  minDevices = {
+    mirror = 2;
+    raidz = 3;
+    raidz2 = 4;
+  };
 in
 {
   options.custom.disks.cold = {
     enable = mkEnableOption "If cold zfs pool config should be enabled.";
+    mode = mkOption {
+      type = types.enum [
+        "mirror"
+        "raidz"
+        "raidz2"
+      ];
+      default = "mirror";
+      description = "ZFS vdev layout for the cold pool.";
+    };
     devices = mkOption {
       type = with types; listOf str;
       description = "The list of disk devices to use.";
     };
-    datasets = mkOption {
-      type = with types; listOf str;
-      default = [ ];
-      description = "Datasets on the cold pool, mounted at /cold/<name>. Disko only creates them with the pool, so add new ones to an existing pool by hand.";
-    };
   };
 
-  config = lib.mkIf cfg.enable {
+  config = mkIf cfg.enable {
     assertions = [
       {
-        assertion = builtins.length cfg.devices == 2;
-        message = "Cold disk type 'zfs' requires 2 disks.";
+        assertion = builtins.length cfg.devices >= minDevices.${cfg.mode};
+        message = "Cold pool mode '${cfg.mode}' requires at least ${
+          toString minDevices.${cfg.mode}
+        } disks.";
       }
     ];
     sops.secrets."zfs/cold_key".sopsFile = config.custom.base.secrets.system;
     boot.zfs.extraPools = [ "cold" ];
+    services.sanoid.datasets.cold = {
+      useTemplate = [ "default" ];
+      recursive = true;
+      processChildrenOnly = true;
+    };
     disko.devices = {
       disk = builtins.listToAttrs (
         map (disk: {
@@ -49,7 +70,7 @@ in
 
       zpool.cold = {
         type = "zpool";
-        mode = "mirror";
+        inherit (cfg) mode;
         options = {
           ashift = "12";
           autoexpand = "on";
@@ -60,17 +81,14 @@ in
           recordsize = "1M";
           xattr = "sa";
           dnodesize = "auto";
-          acltype = "posixacl";
-          mountpoint = "none";
+          acltype = "posix";
+          # children inherit /cold/<name> while the pool root stays unmounted
+          mountpoint = "/cold";
+          canmount = "off";
           encryption = "on";
           keyformat = "hex";
           keylocation = "file://${config.sops.secrets."zfs/cold_key".path}";
         };
-        # no fileSystems entries, since they would race zfs-mount at boot
-        datasets = lib.genAttrs cfg.datasets (name: {
-          type = "zfs_fs";
-          options.mountpoint = "/cold/${name}";
-        });
       };
     };
   };

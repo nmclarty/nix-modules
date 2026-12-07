@@ -33,6 +33,10 @@ in
 
     systemd.tmpfiles.rules = [ "d ${data} 0700 ${id} ${id}" ];
 
+    disko.devices.zpool.cold.datasets.restic = lib.mkIf config.custom.disks.cold.enable {
+      type = "zfs_fs";
+    };
+
     services.tailscale.serve = {
       enable = true;
       services.restic.endpoints."tcp:8000" = "tcp://127.0.0.1:8000";

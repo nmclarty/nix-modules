@@ -89,7 +89,7 @@ in
           compression = "lz4";
           xattr = "sa";
           dnodesize = "auto";
-          acltype = "posixacl";
+          acltype = "posix";
           mountpoint = "none";
         };
         datasets = {
