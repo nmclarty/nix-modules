@@ -27,6 +27,7 @@ in
     ./immich
     ./jellyfin
     ./librespeed
+    ./opencloud
     ./pocket
     ./restic
     ./seafile
