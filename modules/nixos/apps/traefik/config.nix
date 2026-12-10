@@ -72,7 +72,7 @@ in
 
       dynamic.http.middlewares.security.headers = {
         contentTypeNosniff = true;
-        frameDeny = true;
+        customFrameOptionsValue = "SAMEORIGIN";
         stsSeconds = 63072000;
         stsIncludeSubdomains = true;
         referrerPolicy = "strict-origin-when-cross-origin";
