@@ -13,7 +13,7 @@ in
   options.custom.apps.pocket = mkOptions {
     id = 2005;
     name = "pocket";
-    tags.default = "v2";
+    tags.default = "v3";
   };
 
   config = lib.mkIf cfg.enable {
@@ -50,7 +50,6 @@ in
           # UI config
           SESSION_DURATION = "131400";
           HOME_PAGE_URL = "/settings/apps";
-          DISABLE_ANIMATIONS = "true";
           EMAILS_VERIFIED = "true";
           ALLOW_USER_SIGNUPS = "withToken";
         };
@@ -58,7 +57,11 @@ in
           "pocket__maxmind_licence_key,uid=${id},gid=${id},mode=0400"
           "pocket__encryption_key,uid=${id},gid=${id},mode=0400"
         ];
-        volumes = [ "/srv/pocket:/app/data" ];
+        volumes = [
+          "/srv/pocket:/app/data"
+          # :U overrides the image's 65532:65532 ownership on /app/cache
+          "pocket-cache:/app/cache:U"
+        ];
         healthCmd = "/app/pocket-id healthcheck";
       };
     };
