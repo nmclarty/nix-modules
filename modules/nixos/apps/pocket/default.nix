@@ -62,7 +62,7 @@ in
           # :U overrides the image's 65532:65532 ownership on /app/cache
           "pocket-cache:/app/cache:U"
         ];
-        healthCmd = "/app/pocket-id healthcheck";
+        healthCmd = "CMD /app/pocket-id healthcheck";
       };
     };
   };
