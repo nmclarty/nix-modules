@@ -25,6 +25,11 @@ in
         default = true;
         description = "If alloy should be enabled to ship journald logs to loki and host metrics to prometheus.";
       };
+      smartctl = mkOption {
+        type = types.bool;
+        default = true;
+        description = "If SMART disk metrics should be exported and scraped by alloy.";
+      };
       scrapeInterval = mkOption {
         type = types.str;
         default = "60s";
