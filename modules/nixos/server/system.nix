@@ -6,10 +6,9 @@
   };
 
   services = {
-    # logs are shipped to loki, so the local journal only needs to cover short outages
     journald.settings.Journal = {
-      Storage = "volatile";
-      RuntimeMaxUse = "256M";
+      Storage = "persistent";
+      SystemMaxUse = "256M";
     };
     # clean up lingering apps (gdu)
     logind.settings.Login.KillUserProcesses = true;
