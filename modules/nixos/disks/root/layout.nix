@@ -33,7 +33,7 @@ let
         name = "crypt-${name}";
         settings = {
           allowDiscards = true;
-          crypttabExtraOpts = [ "tpm2-device=auto" ];
+          crypttabExtraOpts = [ "tpm2-device=auto" ] ++ optional mirrored "nofail";
         };
         content = pool;
       }

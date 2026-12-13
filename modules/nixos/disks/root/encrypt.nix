@@ -47,10 +47,12 @@ in
             "/boot2"
           ];
           serviceConfig.Type = "oneshot";
+          # a disk that dies after boot leaves /boot2 mounted with EIO, which would roll back nixos-rebuild
           script = ''
-            mkdir -p /boot2/loader
-            rm -rf /boot2/loader/credentials
-            cp -r /boot/loader/credentials /boot2/loader/credentials
+            test -d /boot/loader/credentials || exit 0
+            if ! (mkdir -p /boot2/loader && rm -rf /boot2/loader/credentials && cp -r /boot/loader/credentials /boot2/loader/credentials); then
+              echo "warning: /boot2 unavailable, skipping pcrlock credential sync" >&2
+            fi
           '';
         };
       };
