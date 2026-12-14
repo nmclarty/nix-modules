@@ -129,7 +129,7 @@ in
 
     # Creates multiple sops-nix secrets
     # - keys (list of the keys to create secrets for)
-    # - sopsFile (string containing the path to the secret file)
+    # - sopsFile (path to the secret file)
     mkSecrets =
       keys: sopsFile:
       builtins.listToAttrs (

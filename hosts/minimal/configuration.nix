@@ -18,7 +18,10 @@
   sops.validateSopsFiles = false;
 
   custom = {
-    base.devel.enable = true;
+    base = {
+      devel.enable = true;
+      secrets.directory = ../../secrets;
+    };
     server.backup.remote = "s3:https://s3.example.com/minimal";
     disks.root = {
       enable = true;

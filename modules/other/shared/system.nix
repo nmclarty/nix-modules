@@ -6,13 +6,15 @@
 }:
 let
   inherit (lib) mapAttrs mapAttrsToList;
+  # self would put the whole repo in every closure and change it on every commit
+  pinned = removeAttrs inputs [ "self" ];
 in
 {
   system.configurationRevision = flake.shortRev or flake.dirtyShortRev or "unknown";
   nix = {
     channel.enable = false;
-    registry = mapAttrs (_: flake: { inherit flake; }) inputs;
-    nixPath = mapAttrsToList (n: _: "${n}=flake:${n}") inputs;
+    registry = mapAttrs (_: flake: { inherit flake; }) pinned;
+    nixPath = mapAttrsToList (n: _: "${n}=flake:${n}") pinned;
     gc = {
       automatic = true;
       options = "--delete-older-than 30d";

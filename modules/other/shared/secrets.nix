@@ -1,32 +1,35 @@
 {
   lib,
   config,
-  flake,
   ...
 }:
 let
   inherit (lib) mkOption types;
-  basePath = "${flake}/secrets";
-  systemPath = "${basePath}/${config.networking.hostName}";
+  cfg = config.custom.base.secrets;
+  systemPath = cfg.directory + "/${config.networking.hostName}";
 in
 {
   options.custom.base.secrets = {
+    # a path literal; a "${flake}/…" string would copy the whole repo into every closure
+    directory = mkOption {
+      type = types.path;
+    };
     global = mkOption {
-      type = types.str;
-      default = "${basePath}/system.yaml";
+      type = types.path;
+      default = cfg.directory + "/system.yaml";
     };
     system = mkOption {
-      type = types.str;
-      default = "${systemPath}/system.yaml";
+      type = types.path;
+      default = systemPath + "/system.yaml";
     };
     podman = mkOption {
-      type = types.str;
-      default = "${systemPath}/podman.yaml";
+      type = types.path;
+      default = systemPath + "/podman.yaml";
     };
   };
 
   config.sops = {
-    defaultSopsFile = config.custom.base.secrets.global;
+    defaultSopsFile = cfg.global;
     log = [ "secretChanges" ];
     age.keyFile = "/var/lib/sops-nix/key.txt";
   };
