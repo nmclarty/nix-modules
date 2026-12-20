@@ -9,7 +9,6 @@
     disks = {
       root = {
         enable = true;
-        secureBoot = true;
         devices = [
           "/dev/nvme0n1"
           "/dev/nvme1n1"

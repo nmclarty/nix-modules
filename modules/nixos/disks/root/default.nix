@@ -23,8 +23,16 @@ in
       default = "4G";
       description = "Size of the swap partition added to each root disk, or null for none. When set, zswap is used instead of zram.";
     };
-    secureBoot = mkEnableOption "If lanzaboote should replace systemd-boot, with keys generated and enrolled automatically.";
-    encrypt = mkEnableOption "If root zfs partitions should be LUKS encrypted and unlocked by the TPM via measured boot.";
+    secureBoot = mkOption {
+      type = types.bool;
+      default = true;
+      description = "If lanzaboote should replace systemd-boot, with keys generated and enrolled automatically.";
+    };
+    encrypt = mkOption {
+      type = types.bool;
+      default = true;
+      description = "If root zfs partitions should be LUKS encrypted and unlocked by the TPM via measured boot.";
+    };
   };
 
   config = lib.mkIf cfg.enable {

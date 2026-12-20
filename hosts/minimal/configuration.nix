@@ -25,6 +25,8 @@
     server.backup.remote = "s3:https://s3.example.com/minimal";
     disks.root = {
       enable = true;
+      secureBoot = false;
+      encrypt = false;
       devices = [ "/dev/nvme0n1" ];
     };
   };
