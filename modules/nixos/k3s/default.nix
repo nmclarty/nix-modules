@@ -12,6 +12,7 @@ in
     ./cilium.nix
     ./tailscale.nix
     ./storage.nix
+    ./flux.nix
   ];
 
   options.custom.k3s = {
@@ -32,6 +33,24 @@ in
         type = types.attrsOf types.anything;
         default = { };
         description = "Extra values recursively merged into the Cilium Helm chart values.";
+      };
+    };
+    flux = {
+      url = mkOption {
+        type = types.nullOr types.str;
+        default = null;
+        example = "https://github.com/user/repo.git";
+        description = "Git repository URL synced by Flux; setting this enables flux-operator.";
+      };
+      ref = mkOption {
+        type = types.str;
+        default = "refs/heads/main";
+        description = "Git ref synced by Flux.";
+      };
+      path = mkOption {
+        type = types.str;
+        default = "k3s";
+        description = "Repository path synced by Flux.";
       };
     };
   };
