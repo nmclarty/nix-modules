@@ -1,0 +1,52 @@
+{ lib, config, ... }:
+let
+  inherit (lib) mkIf optionals recursiveUpdate;
+  isServer = config.services.k3s.role == "server";
+in
+{
+  networking.firewall = {
+    # cilium drops packets under strict rp_filter
+    checkReversePath = "loose";
+    allowedTCPPorts = [
+      179 # bgp
+      4240 # cilium health
+      4244 # hubble
+    ];
+    allowedUDPPorts = [
+      8472 # vxlan
+    ];
+  };
+
+  services.k3s = {
+    disable = optionals isServer [ "servicelb" ];
+    extraFlags = optionals isServer [
+      "--flannel-backend=none"
+      "--disable-network-policy"
+      "--disable-kube-proxy"
+    ];
+    autoDeployCharts = mkIf isServer {
+      cilium = {
+        name = "cilium";
+        repo = "https://helm.cilium.io";
+        version = "1.20.6";
+        hash = "sha256-9wOQctxbeOA4qmMn3rN/bnT5oKZZuaIRPpYWqrdQ1Go=";
+        targetNamespace = "kube-system";
+        # install on hostNetwork before a CNI exists
+        extraFieldDefinitions.spec.bootstrap = true;
+        values = recursiveUpdate {
+          kubeProxyReplacement = true;
+          # 6444 works on both servers (apiserver) and agents (local LB)
+          k8sServiceHost = "127.0.0.1";
+          k8sServicePort = 6444;
+          # keep tailscale0 out of device auto-detection
+          devices = "enp+";
+          # default 10.0.0.0/8 overlaps LAN
+          ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
+          bgpControlPlane.enabled = true;
+          rollOutCiliumPods = true;
+          operator.rollOutPods = true;
+        } config.custom.k3s.cilium.values;
+      };
+    };
+  };
+}
