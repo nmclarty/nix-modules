@@ -2,6 +2,8 @@
 let
   inherit (lib) mkIf optionals recursiveUpdate;
   isServer = config.services.k3s.role == "server";
+  # cilium's default 10.0.0.0/8 overlaps the LAN
+  podCIDR = "10.42.0.0/16";
 in
 {
   networking.firewall = {
@@ -11,9 +13,6 @@ in
       179 # bgp
       4240 # cilium health
       4244 # hubble
-    ];
-    allowedUDPPorts = [
-      8472 # vxlan
     ];
   };
 
@@ -45,8 +44,11 @@ in
           k8sServiceHost = "127.0.0.1";
           k8sServicePort = 6444;
           inherit (config.custom.k3s.cilium) devices;
-          # default 10.0.0.0/8 overlaps LAN
-          ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
+          ipam.operator.clusterPoolIPv4PodCIDRList = [ podCIDR ];
+          routingMode = "native";
+          ipv4NativeRoutingCIDR = podCIDR;
+          # needs every node on the same L2 segment
+          autoDirectNodeRoutes = true;
           bgpControlPlane.enabled = true;
           rollOutCiliumPods = true;
           operator.rollOutPods = true;

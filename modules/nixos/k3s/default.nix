@@ -19,7 +19,7 @@ in
       type = types.nullOr types.str;
       default = null;
       example = "tail12345.ts.net";
-      description = "Tailnet MagicDNS domain used to expose the Kubernetes API as the Tailscale service `k3s`.";
+      description = "Tailnet MagicDNS domain used to expose the Kubernetes API as the Tailscale service `k3s`, which nodes without `clusterInit` also join through.";
     };
     cilium = {
       devices = mkOption {

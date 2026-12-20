@@ -27,6 +27,7 @@ in
   services = {
     k3s = {
       enable = true;
+      package = pkgs.k3s_1_36;
       tokenFile = config.sops.secrets."k3s/token".path;
       disable = optionals isServer [
         "local-storage"
