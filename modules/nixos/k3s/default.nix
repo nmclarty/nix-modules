@@ -21,10 +21,18 @@ in
       example = "tail12345.ts.net";
       description = "Tailnet MagicDNS domain used to expose the Kubernetes API as the Tailscale service `k3s`.";
     };
-    cilium.values = mkOption {
-      type = types.attrsOf types.anything;
-      default = { };
-      description = "Extra values recursively merged into the Cilium Helm chart values.";
+    cilium = {
+      devices = mkOption {
+        type = types.str;
+        default = "enp+";
+        example = "eno+";
+        description = "Interfaces Cilium attaches to, with `+` as a wildcard. Must not match `tailscale0`.";
+      };
+      values = mkOption {
+        type = types.attrsOf types.anything;
+        default = { };
+        description = "Extra values recursively merged into the Cilium Helm chart values.";
+      };
     };
   };
 

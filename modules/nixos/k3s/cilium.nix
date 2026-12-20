@@ -17,6 +17,12 @@ in
     ];
   };
 
+  # networkd would otherwise remove the routes and rules Cilium adds when it restarts
+  systemd.network.config.networkConfig = {
+    ManageForeignRoutes = false;
+    ManageForeignRoutingPolicyRules = false;
+  };
+
   services.k3s = {
     disable = optionals isServer [ "servicelb" ];
     extraFlags = optionals isServer [
@@ -38,8 +44,7 @@ in
           # 6444 works on both servers (apiserver) and agents (local LB)
           k8sServiceHost = "127.0.0.1";
           k8sServicePort = 6444;
-          # keep tailscale0 out of device auto-detection
-          devices = "enp+";
+          inherit (config.custom.k3s.cilium) devices;
           # default 10.0.0.0/8 overlaps LAN
           ipam.operator.clusterPoolIPv4PodCIDRList = [ "10.42.0.0/16" ];
           bgpControlPlane.enabled = true;
