@@ -26,6 +26,10 @@ in
       type = types.path;
       default = systemPath + "/podman.yaml";
     };
+    k3s = mkOption {
+      type = types.path;
+      default = cfg.directory + "/k3s.yaml";
+    };
   };
 
   config.sops = {
