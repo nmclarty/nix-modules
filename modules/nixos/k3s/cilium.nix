@@ -10,7 +10,6 @@ in
     # cilium drops packets under strict rp_filter
     checkReversePath = "loose";
     allowedTCPPorts = [
-      179 # bgp
       4240 # cilium health
       4244 # hubble
     ];
@@ -49,7 +48,7 @@ in
           ipv4NativeRoutingCIDR = podCIDR;
           # needs every node on the same L2 segment
           autoDirectNodeRoutes = true;
-          bgpControlPlane.enabled = true;
+          l2announcements.enabled = true;
           rollOutCiliumPods = true;
           operator.rollOutPods = true;
         } config.custom.k3s.cilium.values;
