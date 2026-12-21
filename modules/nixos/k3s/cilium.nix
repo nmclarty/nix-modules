@@ -39,6 +39,8 @@ in
         extraFieldDefinitions.spec.bootstrap = true;
         values = recursiveUpdate {
           kubeProxyReplacement = true;
+          # tailscale l4 proxies forward via nftables dnat, bypassing socket-level lb
+          socketLB.hostNamespaceOnly = true;
           # 6444 works on both servers (apiserver) and agents (local LB)
           k8sServiceHost = "127.0.0.1";
           k8sServicePort = 6444;
