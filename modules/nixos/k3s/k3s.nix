@@ -12,7 +12,14 @@ let
   };
 in
 {
-  sops.secrets."k3s/token".sopsFile = config.custom.base.secrets.k3s;
+  sops.secrets = {
+    "k3s/token".sopsFile = config.custom.base.secrets.k3s;
+    # k3s generates this on first start; pinning it lets a reinstalled node rejoin
+    "k3s/node-password" = {
+      sopsFile = config.custom.base.secrets.system;
+      path = "/etc/rancher/node/password";
+    };
+  };
 
   networking.firewall.allowedTCPPorts = [
     5001 # embedded registry
