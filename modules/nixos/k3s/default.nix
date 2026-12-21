@@ -1,6 +1,7 @@
 {
   lib,
   options,
+  modulesPath,
   ...
 }:
 let
@@ -8,6 +9,7 @@ let
 in
 {
   imports = [
+    (modulesPath + "/profiles/perlless.nix")
     ./k3s.nix
     ./cilium.nix
     ./tailscale.nix

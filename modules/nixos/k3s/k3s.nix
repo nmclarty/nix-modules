@@ -21,6 +21,9 @@ in
     };
   };
 
+  # cluster data lives in PVCs and is backed up inside the cluster, not per host
+  custom.server.backup.enable = lib.mkDefault false;
+
   networking.firewall.allowedTCPPorts = [
     5001 # embedded registry
     10250 # kubelet
