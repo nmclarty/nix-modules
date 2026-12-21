@@ -54,6 +54,8 @@ in
       ++ optionals isServer [
         "--secrets-encryption"
         "--embedded-registry"
+        # pods rejected during graceful node shutdown otherwise pile up until the default of 12500
+        "--kube-controller-manager-arg=terminated-pod-gc-threshold=100"
       ];
     };
     # at least the shutdown grace period, or the kubelet writes its own logind override into /etc
