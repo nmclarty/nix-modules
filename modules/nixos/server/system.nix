@@ -14,9 +14,6 @@
     logind.settings.Login.KillUserProcesses = true;
   };
 
-  # servers are administered as root
-  security.sudo.enable = false;
-
   systemd = {
     enableEmergencyMode = false;
     sleep.settings.Sleep = {

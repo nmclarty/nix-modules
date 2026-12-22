@@ -1,11 +1,8 @@
-{ pkgs, config, ... }:
+{ config, ... }:
 {
   sops.secrets."root/hashedPassword".neededForUsers = true;
   users = {
     mutableUsers = false;
-    users.root = {
-      shell = pkgs.fish;
-      hashedPasswordFile = config.sops.secrets."root/hashedPassword".path;
-    };
+    users.root.hashedPasswordFile = config.sops.secrets."root/hashedPassword".path;
   };
 }
