@@ -1,5 +1,6 @@
 {
   lib,
+  config,
   options,
   modulesPath,
   ...
@@ -58,6 +59,10 @@ in
   };
 
   config.assertions = [
+    {
+      assertion = config.custom.disks.root.enable;
+      message = "The k3s module requires the root disk config, which holds its datasets.";
+    }
     {
       assertion = options.custom ? base;
       message = "The k3s module requires the base module to be imported.";

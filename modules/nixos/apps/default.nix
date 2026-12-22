@@ -65,5 +65,9 @@ in
       assertion = options.custom ? disks;
       message = "The apps module requires the disks module to be imported.";
     }
+    {
+      assertion = config.custom.disks.root.enable;
+      message = "The apps module requires the root disk config, which holds its datasets.";
+    }
   ];
 }

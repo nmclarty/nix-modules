@@ -30,6 +30,19 @@ in
         group = "containers";
       };
       users.groups.containers = { };
+
+      disko.devices.zpool.zroot.datasets = {
+        # no fileSystems entry, since it would race zfs-mount at boot
+        srv = {
+          type = "zfs_fs";
+          options.mountpoint = "/srv";
+        };
+
+        "nixos/containers" = {
+          type = "zfs_fs";
+          options.mountpoint = "/var/lib/containers";
+        };
+      };
     }
 
     (mkIf (builtins.pathExists config.custom.base.secrets.podman) {

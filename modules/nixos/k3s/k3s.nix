@@ -21,8 +21,11 @@ in
     };
   };
 
-  # cluster data lives in PVCs and is backed up inside the cluster, not per host
-  custom.server.backup.enable = lib.mkDefault false;
+  custom.server = {
+    # cluster data lives in PVCs and is backed up inside the cluster, not per host
+    backup.enable = lib.mkDefault false;
+    alloy.scrapes.etcd = lib.mkIf isServer { address = "127.0.0.1:2381"; };
+  };
 
   networking.firewall.allowedTCPPorts = [
     5001 # embedded registry

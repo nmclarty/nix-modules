@@ -100,12 +100,6 @@ in
             options.mountpoint = "/";
           };
 
-          # no fileSystems entry, since it would race zfs-mount at boot
-          srv = {
-            type = "zfs_fs";
-            options.mountpoint = "/srv";
-          };
-
           "nixos/nix" = {
             type = "zfs_fs";
             mountpoint = "/nix";
@@ -115,11 +109,6 @@ in
           "nixos/cache" = {
             type = "zfs_fs";
             options.mountpoint = "/var/cache";
-          };
-
-          "nixos/containers" = {
-            type = "zfs_fs";
-            options.mountpoint = "/var/lib/containers";
           };
         };
       };
