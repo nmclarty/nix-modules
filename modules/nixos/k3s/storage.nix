@@ -12,6 +12,8 @@ in
     # etcd's fsyncs otherwise stall behind bulk writes on slow disks
     "zfs.zfs_dirty_data_max=${toString (256 * 1024 * 1024)}"
   ];
+  # copy-on-write churn refills the drives' untrimmed space within days
+  services.zfs.trim.interval = mkIf isServer "daily";
 
   disko.devices.zpool.zroot.datasets = {
     # keep containerd images out of zroot/nixos backups
