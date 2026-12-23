@@ -40,8 +40,16 @@ in
         } disks.";
       }
     ];
-    sops.secrets."zfs/cold_key".sopsFile = config.custom.base.secrets.system;
+    sops.secrets."zfs/cold_key" = {
+      sopsFile = config.custom.base.secrets.system;
+      # with systemd activation, regular secrets arrive after local-fs.target, too late for the import
+      neededForUsers = true;
+    };
     boot.zfs.extraPools = [ "cold" ];
+    systemd.services.zfs-import-cold = {
+      wants = [ "sops-install-secrets-for-users.service" ];
+      after = [ "sops-install-secrets-for-users.service" ];
+    };
     # creation-only properties reported as read-only by zfs, so disko-zfs cannot reconcile them
     disko.zfs.settings.ignoredProperties = [
       "encryption"
