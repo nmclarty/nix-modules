@@ -26,7 +26,7 @@
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
 
     # personal
-    helper-tools.url = "github:nmclarty/helper-tools";
+    helper-tools.url = "github:nmclarty/helper-tools/deploy";
     helper-tools.inputs.nixpkgs.follows = "nixpkgs";
   };
 
