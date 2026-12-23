@@ -7,16 +7,19 @@
 let
   inherit (lib) optionals;
   isServer = config.services.k3s.role == "server";
+  secrets = config.custom.base.secrets;
   registries = (pkgs.formats.yaml { }).generate "registries.yaml" {
     mirrors."*" = { };
   };
 in
 {
   sops.secrets = {
-    "k3s/token".sopsFile = config.custom.base.secrets.k3s;
+    # agents hold the agent token, which can't join control-plane nodes
+    "k3s/token".sopsFile = if isServer then secrets.k3s else secrets.system;
+    "k3s/agent_token" = lib.mkIf isServer { sopsFile = secrets.k3s; };
     # k3s generates this on first start; pinning it lets a reinstalled node rejoin
     "k3s/node-password" = {
-      sopsFile = config.custom.base.secrets.system;
+      sopsFile = secrets.system;
       path = "/etc/rancher/node/password";
     };
   };
@@ -42,6 +45,7 @@ in
       enable = true;
       package = pkgs.k3s_1_36;
       tokenFile = config.sops.secrets."k3s/token".path;
+      agentTokenFile = lib.mkIf isServer config.sops.secrets."k3s/agent_token".path;
       disable = optionals isServer [
         "local-storage"
         "traefik"
