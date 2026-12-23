@@ -49,6 +49,7 @@ in
       sops.secrets."podman-sops.yaml" = {
         sopsFile = config.custom.base.secrets.podman;
         key = "";
+        restartUnits = [ "helper-tools-secret.service" ];
       };
 
       services.helper-tools.secret = {

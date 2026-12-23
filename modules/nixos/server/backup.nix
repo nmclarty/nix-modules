@@ -29,26 +29,7 @@ in
             name = "zroot";
             inherit datasets;
           };
-        };
-      };
-      # sanoid is managed by helper-tools, so its timer is masked
-      sanoid = {
-        enable = true;
-        templates.default = {
-          hourly = 0;
-          daily = 7;
-          weekly = 4;
-          monthly = 0;
-          autosnap = true;
-          autoprune = true;
-        };
-        datasets = {
-          "zroot/nixos".useTemplate = [ "default" ];
-          "zroot/srv" = {
-            useTemplate = [ "default" ];
-            recursive = true;
-            processChildrenOnly = true;
-          };
+          retain.datasets = map (d: "zroot/${d}") datasets;
         };
       };
     };

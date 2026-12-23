@@ -47,11 +47,9 @@ in
       "encryption"
       "keyformat"
     ];
-    services.sanoid.datasets.cold = {
-      useTemplate = [ "default" ];
-      recursive = true;
-      processChildrenOnly = true;
-    };
+    services.helper-tools.backup.settings.retain.datasets = map (d: "cold/${d}") (
+      lib.remove "__root" (lib.attrNames config.disko.devices.zpool.cold.datasets)
+    );
     disko.devices = {
       disk = builtins.listToAttrs (
         map (disk: {

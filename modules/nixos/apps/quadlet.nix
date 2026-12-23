@@ -98,6 +98,7 @@ in
                 After = [
                   "disko-zfs.service"
                   "systemd-tmpfiles-resetup.service"
+                  "helper-tools-secret.service"
                 ];
               };
             };
