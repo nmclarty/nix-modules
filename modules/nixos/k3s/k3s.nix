@@ -18,7 +18,7 @@ in
     "k3s/token".sopsFile = if isServer then secrets.k3s else secrets.system;
     "k3s/agent_token" = lib.mkIf isServer { sopsFile = secrets.k3s; };
     # k3s generates this on first start; pinning it lets a reinstalled node rejoin
-    "k3s/node-password" = {
+    "k3s/node_password" = {
       sopsFile = secrets.system;
       path = "/etc/rancher/node/password";
     };
