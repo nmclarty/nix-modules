@@ -54,6 +54,11 @@ in
         default = { };
         description = "Extra prometheus endpoints for alloy to scrape and push, keyed by job name.";
       };
+      externalLabels = mkOption {
+        type = types.attrsOf types.str;
+        default = { };
+        description = "Labels added to every metric this host pushes.";
+      };
     };
     dashboards = mkOption {
       type = types.attrsOf (

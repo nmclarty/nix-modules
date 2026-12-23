@@ -11,6 +11,9 @@ let
     mapAttrsToList
     ;
   cfg = config.custom.server.alloy;
+  externalLabels = lib.concatStringsSep ", " (
+    mapAttrsToList (name: value: "${name} = ${builtins.toJSON value}") cfg.externalLabels
+  );
 in
 {
   config = mkIf cfg.enable (mkMerge [
@@ -59,6 +62,8 @@ in
         }
 
         prometheus.remote_write "default" {
+          external_labels = { ${externalLabels} }
+
           endpoint {
             url = "http://telemetry/api/v1/write"
           }
