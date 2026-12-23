@@ -1,10 +1,17 @@
 { lib, config, ... }:
 let
   inherit (lib) mkIf;
+  isServer = config.services.k3s.role == "server";
 in
 {
-  # the kubelet counts ARC as used, so leave headroom before it evicts pods
-  boot.kernelParams = [ "zfs.zfs_arc_sys_free=2147483648" ];
+  boot.kernelParams = [
+    # the kubelet counts ARC as used, so leave headroom before it evicts pods
+    "zfs.zfs_arc_sys_free=2147483648"
+  ]
+  ++ lib.optionals isServer [
+    # etcd's fsyncs otherwise stall behind bulk writes on slow disks
+    "zfs.zfs_dirty_data_max=${toString (256 * 1024 * 1024)}"
+  ];
 
   disko.devices.zpool.zroot.datasets = {
     # keep containerd images out of zroot/nixos backups
@@ -17,7 +24,7 @@ in
       };
     };
     # etcd rewrites scattered 4K pages, and each one costs a whole record at the default 128K
-    "nixos/etcd" = mkIf (config.services.k3s.role == "server") {
+    "nixos/etcd" = mkIf isServer {
       type = "zfs_fs";
       options = {
         mountpoint = "/var/lib/rancher/k3s/server/db";
