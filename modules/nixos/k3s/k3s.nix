@@ -8,9 +8,6 @@ let
   inherit (lib) optionals;
   isServer = config.services.k3s.role == "server";
   secrets = config.custom.base.secrets;
-  registries = (pkgs.formats.yaml { }).generate "registries.yaml" {
-    mirrors."*" = { };
-  };
 in
 {
   sops.secrets = {
@@ -31,7 +28,6 @@ in
   };
 
   networking.firewall.allowedTCPPorts = [
-    5001 # embedded registry
     10250 # kubelet
   ]
   ++ optionals isServer [
@@ -55,12 +51,8 @@ in
         failSwapOn = false;
         memorySwap.swapBehavior = "LimitedSwap";
       };
-      extraFlags = [
-        "--private-registry=${registries}"
-      ]
-      ++ optionals isServer [
+      extraFlags = optionals isServer [
         "--secrets-encryption"
-        "--embedded-registry"
         # pods rejected during graceful node shutdown otherwise pile up until the default of 12500
         "--kube-controller-manager-arg=terminated-pod-gc-threshold=100"
       ];
