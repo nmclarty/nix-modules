@@ -1,6 +1,5 @@
 {
   lib,
-  flake,
   inputs,
   ...
 }:
@@ -10,7 +9,6 @@ let
   pinned = removeAttrs inputs [ "self" ];
 in
 {
-  system.configurationRevision = flake.shortRev or flake.dirtyShortRev or "unknown";
   nix = {
     channel.enable = false;
     registry = mapAttrs (_: flake: { inherit flake; }) pinned;
