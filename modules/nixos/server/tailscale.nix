@@ -25,6 +25,8 @@ in
     tailscale-serve = mkIf config.services.tailscale.serve.enable {
       wants = [ "tailscale-online.target" ];
       after = [ "tailscale-online.target" ];
+      # tailscaled keeps the config after the unit is gone, still advertising its services
+      serviceConfig.ExecStop = "${lib.getExe config.services.tailscale.package} serve reset";
     };
   };
 }
