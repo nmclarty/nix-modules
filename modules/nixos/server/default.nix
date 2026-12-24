@@ -142,7 +142,7 @@ in
       };
       signers = mkOption {
         type = types.lines;
-        example = ''nixbot namespaces="nixos-deploy" ssh-ed25519 AAAA…'';
+        example = ''deploy namespaces="nixos-deploy" ssh-ed25519 AAAA…'';
         description = "ssh-keygen allowed_signers lines trusted to sign manifests.";
       };
     };
