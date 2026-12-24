@@ -147,11 +147,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1798063665,
-        "narHash": "sha256-G7foBUyCJzUZvSGqRL9OEGaWkrMA/HYPkXCLFMOtEPs=",
+        "lastModified": 1798075774,
+        "narHash": "sha256-pDTpKz2QLeo1Px1SlgSHH8eX5QWJLTYHa9evCFAxUow=",
         "owner": "nmclarty",
         "repo": "helper-tools",
-        "rev": "f70054c144048070fddb22982d7d954aed617156",
+        "rev": "e669c82cf5c2e6b23b290005c1568cd574da52b3",
         "type": "github"
       },
       "original": {
