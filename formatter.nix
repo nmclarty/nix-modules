@@ -18,7 +18,6 @@ pkgs.treefmt.withConfig {
     nixfmt
     statix-fix
     deadnix
-    actionlint
     prettier
   ];
   settings = {
@@ -36,10 +35,6 @@ pkgs.treefmt.withConfig {
       statix = {
         command = "statix-fix";
         includes = [ "*.nix" ];
-      };
-      actionlint = {
-        command = "actionlint";
-        includes = [ ".github/workflows/*.yaml" ];
       };
       prettier = {
         command = "prettier";
