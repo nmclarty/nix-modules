@@ -6,7 +6,9 @@ in
 {
   imports = with inputs; [
     sops-nix.nixosModules.sops
+    helper-tools.nixosModules.deploy
     self.modules.other.shared
+    ./deploy.nix
     ./devel.nix
     ./programs.nix
     ./system.nix
