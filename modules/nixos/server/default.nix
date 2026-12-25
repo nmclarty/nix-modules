@@ -11,9 +11,7 @@ in
 {
   imports = with inputs; [
     helper-tools.nixosModules.backup
-    helper-tools.nixosModules.deploy
     ./backup.nix
-    ./deploy.nix
     ./system.nix
     ./tailscale.nix
     ./ups.nix
@@ -123,27 +121,6 @@ in
         type = types.bool;
         default = true;
         description = "If beszel monitoring agent should be enabled.";
-      };
-    };
-    deploy = {
-      enable = mkOption {
-        type = types.bool;
-        default = false;
-        description = "If the host should upgrade itself to the signed deploy manifests published in NATS, with its nkey seed in the `deploy/seed` secret.";
-      };
-      natsUrl = mkOption {
-        type = types.str;
-        example = "nats://nats:4222";
-        description = "NATS server holding the deploy buckets.";
-      };
-      publicKey = mkOption {
-        type = types.str;
-        description = "Public half of this host's nkey, for the NATS server's authorization.";
-      };
-      signers = mkOption {
-        type = types.lines;
-        example = ''deploy namespaces="nixos-deploy" ssh-ed25519 AAAA…'';
-        description = "ssh-keygen allowed_signers lines trusted to sign manifests.";
       };
     };
     ups = {
