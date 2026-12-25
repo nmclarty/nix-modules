@@ -7,6 +7,10 @@ on:
         description: Nix function choosing which of the flake's checks to build
         type: string
         default: "checks: checks"
+      free-disk-space:
+        description: Whether to delete unused toolchains, for builds too big for the runner's disk
+        type: boolean
+        default: false
       cache-domain:
         description: Domain of the private cache, which also needs the caller to grant id-token
         type: string
@@ -36,8 +40,9 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Free disk space
+        if: inputs.free-disk-space
         background: true
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet || true
 
       - name: Set up nix
         uses: $/.github/actions/nix
@@ -57,3 +62,7 @@ jobs:
             --max-jobs 2 \
             --flake ".#checks.${{ matrix.system }}" \
             --select "$SELECT"
+
+      - name: Stop freeing disk space
+        if: ${{ !cancelled() && inputs.free-disk-space }}
+        run: sudo pkill -x rm || true
