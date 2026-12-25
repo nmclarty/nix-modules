@@ -1,0 +1,47 @@
+name: Set up nix
+description: Install nix with a private niks3 cache if given one, and hestia for anything not pushed there
+
+inputs:
+  cache-domain:
+    description: Domain serving the private cache at cache.<domain> and niks3.<domain>
+    default: ""
+  cache-password:
+    description: Password for the private cache, which is skipped without one
+    default: ""
+  push:
+    description: Whether to upload builds to the private cache, whose trust policy must accept the ref
+    default: ${{ github.ref == 'refs/heads/main' }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install nix
+      uses: cachix/install-nix-action@v32.1.1
+      with:
+        extra_nix_config: |
+          netrc-file = /etc/nix/netrc
+          fallback = true
+
+    - name: Log in to the cache
+      if: inputs.cache-password != ''
+      shell: bash
+      env:
+        DOMAIN: ${{ inputs.cache-domain }}
+        PASSWORD: ${{ inputs.cache-password }}
+      run: |
+        echo "machine cache.$DOMAIN login nix password $PASSWORD" \
+          | sudo tee /etc/nix/netrc > /dev/null
+
+    - name: Set up niks3
+      if: inputs.cache-password != ''
+      uses: Mic92/niks3-action@v1.12.0
+      with:
+        server-url: https://niks3.${{ inputs.cache-domain }}
+        skip-push: ${{ inputs.push != 'true' }}
+
+    - name: Set up hestia
+      if: inputs.cache-password == '' || inputs.push != 'true'
+      uses: Mic92/hestia@v3.1.0
+      with:
+        version: v3.1.0
+        upstream-cache-filter: true

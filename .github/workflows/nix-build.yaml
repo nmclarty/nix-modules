@@ -1,0 +1,59 @@
+name: Nix build
+
+on:
+  workflow_call:
+    inputs:
+      select:
+        description: Nix function choosing which of the flake's checks to build
+        type: string
+        default: "checks: checks"
+      cache-domain:
+        description: Domain of the private cache, which also needs the caller to grant id-token
+        type: string
+        default: ""
+      push:
+        description: Whether to upload builds to the private cache, whose trust policy must accept the ref
+        type: boolean
+        default: ${{ github.ref == 'refs/heads/main' }}
+    secrets:
+      cache-password:
+        description: Password for the private cache, which is skipped without one
+        required: false
+
+jobs:
+  build:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: x86_64-linux, runner: ubuntu-26.04 }
+          - { system: aarch64-linux, runner: ubuntu-26.04-arm }
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Free disk space
+        background: true
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet
+
+      - name: Set up nix
+        uses: $/.github/actions/nix
+        with:
+          cache-domain: ${{ inputs.cache-domain }}
+          cache-password: ${{ secrets.cache-password }}
+          push: ${{ inputs.push }}
+
+      - name: Build checks
+        env:
+          SELECT: ${{ inputs.select }}
+        run: |
+          nix run --inputs-from . nixpkgs#nix-fast-build -- \
+            --skip-cached \
+            --no-nom \
+            --eval-workers 2 \
+            --max-jobs 2 \
+            --flake ".#checks.${{ matrix.system }}" \
+            --select "$SELECT"
