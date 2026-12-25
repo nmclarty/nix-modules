@@ -60,5 +60,25 @@ in
     # at least the shutdown grace period, or the kubelet writes its own logind override into /etc
     logind.settings.Login.InhibitDelayMaxSec =
       config.services.k3s.gracefulNodeShutdown.shutdownGracePeriod;
+    helper-tools.deploy.settings = lib.mkIf isServer (
+      let
+        nodeReady = [
+          (lib.getExe' config.services.k3s.package "k3s")
+          "kubectl"
+          "wait"
+          "--for=condition=Ready"
+          "node/${config.networking.hostName}"
+          "--timeout=60s"
+        ];
+      in
+      {
+        # etcd loses quorum if control-plane nodes restart together
+        lock = {
+          group = "k3s";
+          ready_command = nodeReady;
+        };
+        health_command = nodeReady;
+      }
+    );
   };
 }
