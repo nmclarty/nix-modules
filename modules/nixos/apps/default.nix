@@ -29,7 +29,6 @@ in
     ./librespeed
     ./opencloud
     ./pocket
-    ./restic
     ./seafile
     ./tinyauth
     ./traefik

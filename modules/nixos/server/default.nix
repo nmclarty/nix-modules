@@ -114,7 +114,7 @@ in
           )
         );
         default = [ ];
-        example = [ "restic" ];
+        example = [ "traefik" ];
         description = "Containers the backup leaves running instead of stopping them while it snapshots. Anything that requires a stopped container is stopped with it and not restarted.";
       };
     };
