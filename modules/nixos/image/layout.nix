@@ -40,13 +40,10 @@ in
     };
   };
 
-  boot.initrd = {
-    supportedFilesystems.ext4 = true;
-    systemd = {
-      repart.enable = true;
-      # repart finds the disk through /usr, so it has to wait for that mount
-      additionalUpstreamUnits = [ "initrd-usr-fs.target" ];
-    };
+  boot.initrd.systemd = {
+    repart.enable = true;
+    # repart finds the disk through /usr, so it has to wait for that mount
+    additionalUpstreamUnits = [ "initrd-usr-fs.target" ];
   };
   systemd.repart.partitions = {
     "00-esp" = esp;

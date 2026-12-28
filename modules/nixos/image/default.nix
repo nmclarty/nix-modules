@@ -31,10 +31,9 @@ in
     };
     update = {
       url = mkOption {
-        type = types.nullOr types.str;
-        default = null;
+        type = types.str;
         example = "https://images.example.com/host/";
-        description = "Where to fetch updates from, which serves the files in `system.build.imageUpdate` with a signed SHA256SUMS. Null disables updates.";
+        description = "Where to fetch updates from, which serves the files in `system.build.imageUpdate` with a signed SHA256SUMS.";
       };
       keyring = mkOption {
         type = types.path;

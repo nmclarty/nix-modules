@@ -65,7 +65,6 @@ pkgs.testers.runNixOSTest (
             update2 = mkUpdate "2" { };
             update3 = mkUpdate "3" {
               custom.image.healthUnits = [ "missing.service" ];
-              systemd.services.image-health.serviceConfig.TimeoutStartSec = lib.mkForce "10s";
               # so the driver only reconnects once version 2 is back
               testing.backdoor = lib.mkForce false;
             };
@@ -118,7 +117,6 @@ pkgs.testers.runNixOSTest (
 
         with subtest("First boot sets up the disk"):
             booted(1)
-            print(machine.succeed("lsblk -o NAME,SIZE,PARTLABEL,MOUNTPOINTS"))
             machine.succeed("findmnt --type ext4 /var")
             machine.fail("touch /nix/store/test")
             machine.succeed("echo kept > /var/marker")

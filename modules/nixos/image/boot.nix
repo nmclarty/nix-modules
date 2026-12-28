@@ -30,18 +30,12 @@ in
     description = "Check the health of an updated image";
     requiredBy = [ "boot-complete.target" ];
     before = [ "boot-complete.target" ];
-    wants = healthUnits;
     unitConfig.FailureAction = "reboot";
     serviceConfig = {
       Type = "oneshot";
       TimeoutStartSec = "5min";
     };
-    script = ''
-      for unit in ${lib.escapeShellArgs healthUnits}; do
-        until systemctl is-active --quiet "$unit"; do
-          sleep 2
-        done
-      done
-    '';
+    # waits for units that are still starting
+    script = "systemctl start ${lib.escapeShellArgs healthUnits}";
   };
 }
