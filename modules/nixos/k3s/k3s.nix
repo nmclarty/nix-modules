@@ -55,6 +55,9 @@ in
         "--secrets-encryption"
         # pods rejected during graceful node shutdown otherwise pile up until the default of 12500
         "--kube-controller-manager-arg=terminated-pod-gc-threshold=100"
+        # single-replica pods otherwise wait 5 minutes on a dead node before moving
+        "--kube-apiserver-arg=default-not-ready-toleration-seconds=30"
+        "--kube-apiserver-arg=default-unreachable-toleration-seconds=30"
       ];
     };
     # at least the shutdown grace period, or the kubelet writes its own logind override into /etc
