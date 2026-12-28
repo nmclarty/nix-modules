@@ -25,17 +25,11 @@ in
     "boot.panic_on_fail"
   ];
 
-  # boot-complete.target is only pulled in while a boot is being counted
-  systemd.services.image-health = {
-    description = "Check the health of an updated image";
-    requiredBy = [ "boot-complete.target" ];
-    before = [ "boot-complete.target" ];
-    unitConfig.FailureAction = "reboot";
-    serviceConfig = {
-      Type = "oneshot";
-      TimeoutStartSec = "5min";
-    };
-    # waits for units that are still starting
-    script = "systemctl start ${lib.escapeShellArgs healthUnits}";
+  # only pulled in while a boot is being counted
+  systemd.targets.boot-complete = {
+    requires = healthUnits;
+    after = healthUnits;
+    onFailure = [ "reboot.target" ];
+    unitConfig.JobTimeoutSec = "5min";
   };
 }

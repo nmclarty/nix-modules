@@ -64,7 +64,11 @@ pkgs.testers.runNixOSTest (
           system.build = {
             update2 = mkUpdate "2" { };
             update3 = mkUpdate "3" {
-              custom.image.healthUnits = [ "missing.service" ];
+              custom.image.healthUnits = [ "broken.service" ];
+              systemd.services.broken = {
+                serviceConfig.Type = "oneshot";
+                script = "exit 1";
+              };
               # so the driver only reconnects once version 2 is back
               testing.backdoor = lib.mkForce false;
             };
