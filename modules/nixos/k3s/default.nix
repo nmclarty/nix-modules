@@ -15,6 +15,7 @@ in
     ./cilium.nix
     ./tailscale.nix
     ./storage.nix
+    ./linstor.nix
     ./flux.nix
   ];
 
@@ -38,6 +39,7 @@ in
         description = "Extra values recursively merged into the Cilium Helm chart values.";
       };
     };
+    linstor.enable = lib.mkEnableOption "the host side of LINSTOR";
     flux = {
       url = mkOption {
         type = types.nullOr types.str;
