@@ -9,7 +9,6 @@ let
   cfg = config.custom.image;
 
   mkTransfer = file: target: {
-    # never overwrite the running version
     Transfer.ProtectVersion = "%A";
     Source = {
       Type = "url-file";
@@ -33,7 +32,7 @@ in
   config = lib.mkIf (cfg.update.url != null) {
     systemd.sysupdate = {
       enable = true;
-      # applied in order, so a version only becomes bootable once its store is written
+      # applied in order, so the uki has to come last
       transfers = {
         "10-store-verity" = mkPartition "store-verity" "usr-verity";
         "20-store" = mkPartition "store" "usr";
@@ -53,7 +52,7 @@ in
       };
     };
 
-    # after a fallback, the failed version still counts as newer, so this would reboot every time
+    # a failed version still counts as newer, so this would keep rebooting
     systemd.services.systemd-sysupdate-reboot.serviceConfig.ExecCondition =
       pkgs.writeShellScript "no-failed-update" ''
         ! ls /boot/EFI/Linux/*+0-*.efi 2>/dev/null

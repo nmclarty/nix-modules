@@ -51,6 +51,9 @@ jobs:
           cache-password: ${{ secrets.cache-password }}
           push: ${{ inputs.push }}
 
+      - name: Allow user namespaces
+        run: sudo sysctl kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Build checks
         env:
           SELECT: ${{ inputs.select }}

@@ -14,7 +14,6 @@ in
       }
       ''
         mkdir $out
-        # the store partitions, which are split out of the full image
         zstd -T$NIX_BUILD_CORES --output-dir-flat $out ${build.image}/*.store*.raw
         cp ${build.uki}/*.efi $out
         cd $out

@@ -2,7 +2,7 @@
 let
   inherit (config.image.repart.verityStore) partitionIds;
   inherit (config.custom.image) storeSize;
-  # sysupdate reads the installed version from the store partitions' labels
+  # sysupdate reads installed versions from the partition labels
   label = "${config.system.image.id}_${config.system.image.version}";
 
   fixedSize = size: {
@@ -16,7 +16,6 @@ let
   veritySize = fixedSize "128M";
 in
 {
-  # what the image ships with: the ESP and one store, as small as possible
   image.repart = {
     enable = true;
     split = true;
@@ -27,7 +26,7 @@ in
         Label = "esp";
         SplitName = "-";
       };
-      # full size from the start, since the store right after it leaves no room to grow
+      # can't grow later, since the store follows it
       ${partitionIds.store-verity}.repartConfig = veritySize // {
         Label = label;
         Minimize = "off";
@@ -41,10 +40,13 @@ in
     };
   };
 
-  # what the disk looks like after first boot
   boot.initrd = {
     supportedFilesystems.ext4 = true;
-    systemd.repart.enable = true;
+    systemd = {
+      repart.enable = true;
+      # repart finds the disk through /usr, so it has to wait for that mount
+      additionalUpstreamUnits = [ "initrd-usr-fs.target" ];
+    };
   };
   systemd.repart.partitions = {
     "00-esp" = esp;

@@ -24,6 +24,8 @@ pkgs.testers.runNixOSTest (
     name = "image-update";
     # the arm runners have no kvm
     meta.platforms = [ "x86_64-linux" ];
+    # a host that can't boot keeps rebooting instead of failing
+    globalTimeout = 900;
 
     nodes = {
       server = {
@@ -69,7 +71,6 @@ pkgs.testers.runNixOSTest (
             };
           };
 
-          # the test starts updates itself
           systemd.timers.systemd-sysupdate-update.enable = false;
 
           virtualisation = {
@@ -92,6 +93,10 @@ pkgs.testers.runNixOSTest (
         import subprocess
         import tempfile
 
+        # every vm started after NIX_DISK_IMAGE is set would use it
+        server.start()
+        server.wait_for_unit("nginx.service")
+
         disk = tempfile.NamedTemporaryFile()
         subprocess.run([
             "${nodes.machine.virtualisation.qemu.package}/bin/qemu-img", "create",
@@ -107,11 +112,8 @@ pkgs.testers.runNixOSTest (
 
         def update(path):
             server.succeed(f"ln -sfn {path} /srv/update")
-            machine.succeed("systemctl start systemd-sysupdate-update.service")
-            print(machine.succeed("systemctl show -P MemoryPeak systemd-sysupdate-update.service"))
+            machine.succeed("systemctl start --wait systemd-sysupdate-update.service")
 
-        server.start()
-        server.wait_for_unit("nginx.service")
         machine.start(allow_reboot=True)
 
         with subtest("First boot sets up the disk"):
@@ -139,7 +141,7 @@ pkgs.testers.runNixOSTest (
 
         with subtest("Doesn't reboot for the failed version"):
             machine.succeed("systemctl start systemd-sysupdate-reboot.service")
-            machine.succeed("systemctl show -P Result systemd-sysupdate-reboot.service | grep exec-condition")
+            machine.succeed("journalctl --boot --unit systemd-sysupdate-reboot.service --grep exec-condition")
 
         with subtest("Refuses an update with a bad signature"):
             server.succeed(
@@ -147,7 +149,7 @@ pkgs.testers.runNixOSTest (
                 "cp ${build.update2}/SHA256SUMS /srv/update/",
                 "echo invalid > /srv/update/SHA256SUMS.gpg",
             )
-            machine.fail("systemctl start systemd-sysupdate-update.service")
+            machine.fail("systemctl start --wait systemd-sysupdate-update.service")
       '';
   }
 )

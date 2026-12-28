@@ -25,7 +25,7 @@ in
     "boot.panic_on_fail"
   ];
 
-  # only runs while a boot is being counted, since nothing else pulls in boot-complete.target
+  # boot-complete.target is only pulled in while a boot is being counted
   systemd.services.image-health = {
     description = "Check the health of an updated image";
     requiredBy = [ "boot-complete.target" ];
