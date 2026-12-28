@@ -21,7 +21,7 @@ in
   options.custom.image = {
     storeSize = mkOption {
       type = types.str;
-      default = "8G";
+      default = "4G";
       description = "Size of each of the two store partitions. Can't be changed once a host is installed.";
     };
     healthUnits = mkOption {
