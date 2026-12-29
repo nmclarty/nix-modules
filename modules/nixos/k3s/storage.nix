@@ -33,6 +33,8 @@ in
       options = {
         mountpoint = "/var/lib/rancher/k3s/server/db";
         recordsize = "16K";
+        # yeah, I know this is bad. But I'm tired of etcd failing out on my nodes...
+        sync = "disabled";
       };
     };
     openebs = {
