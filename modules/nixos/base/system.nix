@@ -10,7 +10,7 @@
 
   hardware = {
     # enable nonfree firmware
-    enableRedistributableFirmware = true;
+    enableRedistributableFirmware = lib.mkDefault true;
     # each CPU loads only its own vendor's microcode, so both are safe on every x86 host
     cpu = lib.mkIf pkgs.stdenv.hostPlatform.isx86 {
       intel.updateMicrocode = true;

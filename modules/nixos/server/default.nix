@@ -17,6 +17,7 @@ in
     ./ups.nix
     ./beszel.nix
     ./alloy.nix
+    ./cloud.nix
   ];
   options.custom.server = {
     alloy = {
@@ -123,6 +124,7 @@ in
         description = "If beszel monitoring agent should be enabled.";
       };
     };
+    cloud.enable = lib.mkEnableOption "settings for cloud VMs, which have no physical hardware to monitor or load firmware for";
     ups = {
       enable = mkOption {
         type = types.bool;

@@ -7,7 +7,7 @@
   config = lib.mkIf config.custom.server.beszel.enable {
     services.beszel.agent = {
       enable = true;
-      smartmon.enable = true;
+      smartmon.enable = lib.mkDefault true;
       environment = {
         # the tailscale service, wherever it's hosted
         HUB_URL = "http://beszel:8090";
