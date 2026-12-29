@@ -1,5 +1,6 @@
 {
   lib,
+  config,
   inputs,
   ...
 }:
@@ -14,12 +15,12 @@ in
     registry = mapAttrs (_: flake: { inherit flake; }) pinned;
     nixPath = mapAttrsToList (n: _: "${n}=flake:${n}") pinned;
     gc = {
-      automatic = true;
+      automatic = config.nix.enable;
       options = "--delete-older-than 30d";
       # schedule in nixos/darwin system.nix
     };
     optimise = {
-      automatic = true;
+      automatic = config.nix.enable;
       # schedule in nixos/darwin system.nix
     };
     settings = {
