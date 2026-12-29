@@ -76,6 +76,7 @@ in
           prune = true
           keep-daily = 7
           keep-weekly = 4
+          keep-monthly = 6
 
           # no retention, since the rest-server is append-only and prunes its own repositories
           [local]
