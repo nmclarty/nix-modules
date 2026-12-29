@@ -12,6 +12,8 @@ in
     # etcd's fsyncs otherwise stall behind bulk writes on slow disks
     "zfs.zfs_dirty_data_max=${toString (256 * 1024 * 1024)}"
   ];
+  # the kubelet mounts nfs volumes with the host's tools
+  boot.supportedFilesystems.nfs = true;
   # copy-on-write churn refills the drives' untrimmed space within days
   services.zfs.trim.interval = mkIf isServer "daily";
 
