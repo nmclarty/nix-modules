@@ -21,7 +21,6 @@ in
     ./quadlet.nix
     ./beszel
     ./forgejo
-    ./garage
     ./grafana
     ./homepage
     ./immich
