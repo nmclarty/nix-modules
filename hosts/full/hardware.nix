@@ -14,7 +14,7 @@
           "/dev/nvme1n1"
         ];
       };
-      cold = {
+      pools.cold = {
         enable = true;
         devices = [
           "/dev/sda"

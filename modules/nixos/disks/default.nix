@@ -6,7 +6,7 @@
     inputs.disko-zfs.nixosModules.default
     inputs.lanzaboote.nixosModules.lanzaboote
     ./root
-    ./cold.nix
+    ./pools.nix
   ];
 
   config = lib.mkIf (config.disko.devices.zpool != { }) {
