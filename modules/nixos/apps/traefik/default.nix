@@ -8,7 +8,6 @@ let
   inherit (customLib.apps)
     mkOptions
     mkUser
-    mkDeps
     formats
     ;
   inherit (lib)
@@ -54,22 +53,15 @@ let
   proxiedRoutes = filterAttrs (_: r: r.service == null) cfg.routes;
 in
 {
-  imports = [
-    ./config.nix
-    ./support.nix
-  ];
+  imports = [ ./config.nix ];
   options.custom.apps.traefik =
     mkOptions {
       id = 2004;
       name = "traefik";
-      tags = {
-        default = "v3";
-        ddns-updater = "latest";
-      };
+      tags.default = "v3";
       settings = {
         traefik = formats.json;
         dynamic = formats.json;
-        ddns-updater = formats.json;
       };
     }
     // {
@@ -208,10 +200,6 @@ in
       ];
 
     custom.apps.traefik = {
-      routes.traefik = {
-        service = "api@internal";
-        homepage.group = "Proxy";
-      };
       settings.dynamic.http = {
         routers = mapAttrs (name: r: {
           inherit (r) rule;
@@ -250,7 +238,6 @@ in
     systemd.tmpfiles.rules = [
       "d /srv/traefik/data 0750 ${id} ${id}"
       "f /srv/traefik/data/access.log 0600 ${id} ${id}"
-      "d /srv/traefik/ddns-updater 0750 ${id} ${id}"
     ];
 
     disko.devices.zpool.zroot.datasets."srv/traefik".type = "zfs_fs";
@@ -293,7 +280,6 @@ in
               # traefik drains connections for 10s, podman's default stop timeout
               stopTimeout = 15;
             };
-            unitConfig = mkDeps [ containers.ddns-updater.ref ];
           };
         }
       ];

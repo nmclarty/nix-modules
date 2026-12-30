@@ -59,11 +59,6 @@ in
 
         providers.file.filename = "/etc/traefik/dynamic.yaml";
 
-        api = {
-          dashboard = true;
-          disabledashboardad = true;
-        };
-
         certificatesResolvers.porkbun.acme = {
           storage = "/data/acme.json";
           dnsChallenge.provider = "porkbun";
@@ -81,26 +76,6 @@ in
           x-powered-by = "";
         };
       };
-
-      # ddns-updater breaks with multiple domains in one entry, so list each separately
-      ddns-updater.settings =
-        map
-          (k: {
-            inherit (k) domain ip_version;
-            provider = "porkbun";
-            api_key = config.sops.placeholder."traefik/porkbun/api_key";
-            secret_api_key = config.sops.placeholder."traefik/porkbun/secret_key";
-          })
-          [
-            {
-              domain = "*.${domain}";
-              ip_version = "ipv4";
-            }
-            {
-              inherit domain;
-              ip_version = "ipv4";
-            }
-          ];
     };
 
     sops.templates = {
@@ -114,12 +89,6 @@ in
         restartUnits = [ "traefik.service" ];
         owner = cfg.user.name;
         content = formats.json.render cfg.settings.dynamic;
-      };
-
-      "ddns-updater/config.json" = {
-        restartUnits = [ "ddns-updater.service" ];
-        owner = cfg.user.name;
-        content = formats.json.render cfg.settings.ddns-updater;
       };
     };
   };
