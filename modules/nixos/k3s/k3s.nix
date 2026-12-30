@@ -49,6 +49,8 @@ in
       gracefulNodeShutdown.enable = true;
       extraKubeletConfig = {
         failSwapOn = false;
+        # only counts while the kubelet stays up, so longer ages rarely trigger between restarts
+        imageMaximumGCAge = "24h";
         memorySwap.swapBehavior = "LimitedSwap";
       };
       extraFlags = optionals isServer [
