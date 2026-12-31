@@ -13,7 +13,11 @@
 
     disko.devices.zpool.zroot.datasets.linstor = {
       type = "zfs_fs";
-      options.mountpoint = "none";
+      options = {
+        mountpoint = "none";
+        # zvol filesystems already use the Linux page cache, so data in ARC double-caches
+        primarycache = "metadata";
+      };
     };
   };
 }

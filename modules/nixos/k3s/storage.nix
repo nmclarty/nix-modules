@@ -4,18 +4,10 @@ let
   isServer = config.services.k3s.role == "server";
 in
 {
-  boot.kernelParams = [
-    # the kubelet counts ARC as used, so leave headroom before it evicts pods
-    "zfs.zfs_arc_sys_free=2147483648"
-  ]
-  ++ lib.optionals isServer [
-    # etcd's fsyncs otherwise stall behind bulk writes on slow disks
-    "zfs.zfs_dirty_data_max=${toString (256 * 1024 * 1024)}"
-  ];
-  # the kubelet mounts nfs volumes with the host's tools
+  # kubelet counts ARC as used, so leave headroom before it evicts pods
+  boot.kernelParams = [ "zfs.zfs_arc_sys_free=1073741824" ];
+  # kubelet mounts nfs volumes with the host's tools
   boot.supportedFilesystems.nfs = true;
-  # copy-on-write churn refills the drives' untrimmed space within days
-  services.zfs.trim.interval = mkIf isServer "daily";
 
   disko.devices.zpool.zroot.datasets = {
     # keep containerd images out of zroot/nixos backups

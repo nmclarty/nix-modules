@@ -76,7 +76,11 @@ let
 in
 {
   config = mkIf cfg.enable {
-    services.zfs.autoScrub.enable = true;
+    services.zfs = {
+      autoScrub.enable = true;
+      # copy-on-write churn refills untrimmed space within days
+      trim.interval = "daily";
+    };
 
     disko.devices = {
       disk = builtins.listToAttrs (imap0 mkDisk cfg.devices);
