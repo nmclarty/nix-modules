@@ -34,14 +34,14 @@ runs:
 
     - name: Set up niks3
       if: inputs.cache-password != ''
-      uses: Mic92/niks3-action@v1.12.0
+      uses: Mic92/niks3-action@v1.13.0
       with:
         server-url: https://niks3.${{ inputs.cache-domain }}
         skip-push: ${{ inputs.push != 'true' }}
 
     - name: Set up hestia
       if: inputs.cache-password == '' || inputs.push != 'true'
-      uses: Mic92/hestia@v3.1.0
+      uses: Mic92/hestia@v3.2.0
       with:
         version: v3.1.0
         upstream-cache-filter: true
