@@ -39,7 +39,7 @@ in
   services = {
     k3s = {
       enable = true;
-      package = pkgs.k3s_1_36;
+      package = pkgs.k3s_1_37;
       tokenFile = config.sops.secrets."k3s/token".path;
       agentTokenFile = lib.mkIf isServer config.sops.secrets."k3s/agent_token".path;
       disable = optionals isServer [
