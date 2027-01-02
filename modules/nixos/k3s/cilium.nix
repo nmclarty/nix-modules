@@ -13,6 +13,9 @@ in
       4240 # cilium health
       4244 # hubble
     ];
+    allowedUDPPorts = [
+      51871 # cilium wireguard
+    ];
   };
 
   # networkd would otherwise remove the routes and rules Cilium adds when it restarts
