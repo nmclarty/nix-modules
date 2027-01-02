@@ -53,6 +53,10 @@ in
           ipv4NativeRoutingCIDR = podCIDR;
           # needs every node on the same L2 segment
           autoDirectNodeRoutes = true;
+          encryption = {
+            enabled = true;
+            type = "wireguard";
+          };
           l2announcements.enabled = true;
           rollOutCiliumPods = true;
           operator.rollOutPods = true;
